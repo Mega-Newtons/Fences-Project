@@ -73,7 +73,20 @@ Troy soon after leaving behind his home in the south turned to robberies. This l
 ## Stop 3 · 1957, Act I
 Scene: house, fence just started
 
-### 3.1 · Dramatic Choice #2: Parallelism
+### 3.1 · Dramatic Choice #1: Symbolism
+Tag: Part 3 · Dramatic Choice #1
+Scene link: Fence
+
+#### Specific Moment
+Bono’s explanation of why Rose wants Troy and Cory to finish building the fence. He states that “Some people build fences to keep people out…and other people build fences to keep people in. Rose wants to hold on to you all. She loves you.”
+
+#### How Wilson Uses It
+Wilson uses symbolism to emphasize the disparity in Rose and Troy’s values concerning their relationship. Rose values loyalty and wants to “hold on to” Troy. Troy does not understand this sentiment, as he originally questions why Rose wants the fence, saying that “She ain’t got nothing nobody want.”, ==not realizing that he himself is what Rose wants to keep inside the fence.==
+
+#### What It Reveals
+This choice reveals how the play emphasizes the importance of understanding each other’s values in a relationship. Troy has been in a relationship with Rose for nearly two decades, but still does not understand the length to which she depends on his loyalty and support. This ultimately leads to the fallout of their relationship when he has an affair.
+
+### 3.2 · Dramatic Choice #2: Parallelism
 Tag: Part 3 · Dramatic Choice #2
 
 #### Specific Moment
@@ -85,7 +98,7 @@ Wilson places these matching situations consecutively in the opening so the audi
 #### What It Reveals
 Yet reading Troy only as a hypocrite overlooks how his contradictions reflect the ideological tensions of the civil rights era. This appeal to the commissioner echoes the political ideology of the integrationists, who sought equality through existing institutions. While his distrust of football resembles Black nationalists like Malcolm X who questioned their willingness to deliver equality. Both positions emerge from experience: with work teaching Troy the system could change; baseball taught him it would exclude him. Writing in 1983, Wilson uses Troy’s conflicting beliefs to reveal what plot alone could not: ==how the struggle for racial equality extended beyond competing ideologies but into the personal lives of individual Black Americans.==
 
-### 3.2 · Evidence #2
+### 3.3 · Evidence #2
 Tag: Part 1 · Evidence
 Scene link: Porch
 
@@ -95,7 +108,7 @@ Troy’s reaction to his son asking why Troy doesn’t like him. Troy responds b
 #### Why It Matters
 ==Troy has internalized his father’s belief that duty and responsibility are the only things owed to a child.== Since the sole parental figure in his life (his father) was selfish and unable to truly care for his son, Troy believes that being successful and emotionally fulfilled does not depend on forming genuine relationships with people, and that you cannot depend on anybody.
 
-### 3.3 · Troy
+### 3.4 · Troy
 Tag: Part 2 · Character Analysis
 
 #### Beliefs and Motivations
@@ -112,20 +125,7 @@ Troy is seen to be a near mirror image of his father in terms of how he provides
 ## Stop 4 · Act II
 Scene: house, fence half built
 
-### 4.1 · Dramatic Choice #1: Symbolism
-Tag: Part 3 · Dramatic Choice #1
-Scene link: Fence
-
-#### Specific Moment
-Bono’s explanation of why Rose wants Troy and Cory to finish building the fence. He states that “Some people build fences to keep people out…and other people build fences to keep people in. Rose wants to hold on to you all. She loves you.”
-
-#### How Wilson Uses It
-Wilson uses symbolism to emphasize the disparity in Rose and Troy’s values concerning their relationship. Rose values loyalty and wants to “hold on to” Troy. Troy does not understand this sentiment, as he originally questions why Rose wants the fence, saying that “She ain’t got nothing nobody want.”, ==not realizing that he himself is what Rose wants to keep inside the fence.==
-
-#### What It Reveals
-This choice reveals how the play emphasizes the importance of understanding each other’s values in a relationship. Troy has been in a relationship with Rose for nearly two decades, but still does not understand the length to which she depends on his loyalty and support. This ultimately leads to the fallout of their relationship when he has an affair.
-
-### 4.2 · The Fence: Separation vs. Connection
+### 4.1 · The Fence: Separation vs. Connection
 Tag: Part 4 · Fence Interpretation 1
 Scene link: Fence
 Has the Rose's view / Troy's view toggle.
@@ -141,7 +141,7 @@ Bono: “Some people build fences to keep people out…and other people build fe
 #### Our Visual Choice
 Rose believes fences are to keep family in but Troy’s materialism makes him unable to recognize the value of emotion
 
-### 4.3 · Evidence #3
+### 4.2 · Evidence #3
 Tag: Part 1 · Evidence
 Scene link: Porch
 
@@ -151,7 +151,7 @@ Once Rose confronts Troy regarding his infidelity, he simply justifies his actio
 #### Why It Matters
 This reflects on how Troy’s perspective on what a husband owes is so tied to materialism that ==he continues his father’s lack of emotional investment within a marriage== but he provides money, thus in his eyes, an improvement from his father.
 
-### 4.4 · Rose
+### 4.3 · Rose
 Tag: Part 2 · Character Analysis
 
 #### Beliefs and Motivations
@@ -261,7 +261,7 @@ Thank you for playing (PLS give us a 100/100)
 |---|---|
 | Part 1 · Introduction & Argument | Stop 1 (Evidence #2 at Stop 3, Evidence #3 at Stop 4) |
 | Part 2 · Character Analysis | Troy's Father: Stop 1 · Troy: Stop 3 · Rose: Stop 4 |
-| Part 3 · Dramatic Choices | #2: Stop 3 · #1: Stop 4 |
+| Part 3 · Dramatic Choices | #1 and #2: Stop 3 |
 | Part 4 · The Fence | Stops 4–5 |
 | FRQ | Stop 6 |
 | Individual Reflections | Stop 6 |

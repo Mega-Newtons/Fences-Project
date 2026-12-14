@@ -30,7 +30,7 @@ const CAMERA_PRESETS = {
   houseActII:{ target: [-1.2, 2.4, 3.0], radius: 18,   azimuth: -0.34, elevation: 0.17 },
   house1958: { target: [0.1, 1.45, 5.3], radius: 17,   azimuth: 0.1,   elevation: 0.35 },
   house1965: { target: [0.3, 2.6, 1.8],  radius: 20,   azimuth: 0.36,  elevation: 0.2 },
-  // Card 4.2 (exact: the camera really sits there, no aspect-ratio pull-back)
+  // The fence-toggle card (4.1) (exact: the camera really sits there, no aspect-ratio pull-back)
   // fov = wider lens than the usual 40 so the fence fits in the shot
   roseView:  { target: [-3.6, 2.0, 1.5],  radius: 9.3,  azimuth: 0.924, elevation: -0.043, exact: true, fov: 60 },   // inside the yard, looking at the house
   troyView:  { target: [-2.0, 1.6, 3.0],  radius: 9.8,  azimuth: -0.05, elevation: -0.01, exact: true, fov: 55 },   // on the street, looking in
@@ -52,7 +52,7 @@ const HOTSPOTS = {
   Tree:  { world: 'house', label: 'The tree and rag ball',  position: [-3.4, 1.4, 5.6],  camera: 'treeClose' }   // moved onto the rag ball once built
 };
 
-// Card 4.2's two views of the half-built fence: which camera and light each uses
+// The fence-toggle card's two views of the half-built fence: which camera and light each uses
 const FENCE_VIEWS = {
   rose: { camera: 'roseView', look: 'act2Rose' },
   troy: { camera: 'troyView', look: 'act2Troy' }
@@ -348,7 +348,7 @@ function showWorld(name) {
   shownWorld = name;
 }
 
-// Card 4.2 swaps stop 4's camera and light for Rose's or Troy's view
+// The fence-toggle card (4.1) swaps stop 4's camera and light for Rose's or Troy's view
 function stopCamera(stop) { return fenceOn && stop === 4 ? FENCE_VIEWS[fenceView].camera : STOPS[stop].camera; }
 function stopLook(stop) { return fenceOn && stop === 4 ? FENCE_VIEWS[fenceView].look : STOPS[stop].look; }
 
@@ -479,7 +479,7 @@ function goWide() {
   if (!currentStop || !STOPS[currentStop].camera) return;
   zoomedTo = null;
   hidePinLabels();
-  flyCamera(stopCamera(currentStop), 1.2);   // on card 4.2 that is whichever view is active
+  flyCamera(stopCamera(currentStop), 1.2);   // on the fence-toggle card that is whichever view is active
 }
 
 wideButton.addEventListener('click', event => {
@@ -487,8 +487,8 @@ wideButton.addEventListener('click', event => {
   if (event.detail > 0) wideButton.blur();
 });
 
-// ---------- Card 4.2: Rose's view / Troy's view ----------
-let fenceOn = false;          // the current card is 4.2
+// ---------- Fence-toggle card (4.1): Rose's view / Troy's view ----------
+let fenceOn = false;          // the current card has the Rose / Troy toggle
 let fenceView = 'rose';       // which view is active
 let fenceUiShown = false;
 
@@ -522,7 +522,7 @@ function setFenceView(view) {
   applyFenceView();
 }
 
-// Each frame: the toggle and the signs exist only while card 4.2 is showing stop 4's house
+// Each frame: the toggle and the signs exist only while the fence-toggle card is showing stop 4's house
 function updateFenceUi() {
   const show = fenceOn && currentStop === 4 && shownWorld === 'house' && !fading;
   twoYards.showFenceSign(show ? fenceView : null);
@@ -544,8 +544,8 @@ document.addEventListener('fences:cardchange', event => {
   activeLink = event.detail.sceneLink;
   if (zoomedTo && zoomedTo !== activeLink) goWide();
 
-  // Arriving on 4.2 starts in Rose's view; leaving it restores stop 4's own camera and light
-  const onFenceCard = event.detail.card === '4.2';
+  // Arriving on the toggle card starts in Rose's view; leaving it restores stop 4's own camera and light
+  const onFenceCard = !!event.detail.fenceToggle;
   if (onFenceCard !== fenceOn) {
     fenceOn = onFenceCard;
     if (fenceOn) fenceView = 'rose';

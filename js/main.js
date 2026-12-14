@@ -238,7 +238,12 @@
   function announceCard(entry) {
     document.body.dataset.sceneLink = entry.card.sceneLink || '';
     document.dispatchEvent(new CustomEvent('fences:cardchange', {
-      detail: { stop: entry.stop.number, card: entry.card.id, sceneLink: entry.card.sceneLink || null }
+      detail: {
+        stop: entry.stop.number,
+        card: entry.card.id,
+        sceneLink: entry.card.sceneLink || null,
+        fenceToggle: !!(entry.card.note && /toggle/i.test(entry.card.note))   // Rose's view / Troy's view card
+      }
     }));
   }
 

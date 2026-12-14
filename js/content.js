@@ -181,6 +181,43 @@ window.FENCES_CONTENT = {
       "cards": [
         {
           "id": "3.1",
+          "title": "Dramatic Choice #1: Symbolism",
+          "tag": "Part 3 · Dramatic Choice #1",
+          "sceneLink": "Fence",
+          "scoreboard": null,
+          "note": null,
+          "chunks": [
+            {
+              "label": "Specific Moment",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Bono’s explanation of why Rose wants Troy and Cory to finish building the fence. He states that “Some people build fences to keep people out…and other people build fences to keep people in. Rose wants to hold on to you all. She loves you.”"
+                }
+              ]
+            },
+            {
+              "label": "How Wilson Uses It",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Wilson uses symbolism to emphasize the disparity in Rose and Troy’s values concerning their relationship. Rose values loyalty and wants to “hold on to” Troy. Troy does not understand this sentiment, as he originally questions why Rose wants the fence, saying that “She ain’t got nothing nobody want.”, ==not realizing that he himself is what Rose wants to keep inside the fence.=="
+                }
+              ]
+            },
+            {
+              "label": "What It Reveals",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "This choice reveals how the play emphasizes the importance of understanding each other’s values in a relationship. Troy has been in a relationship with Rose for nearly two decades, but still does not understand the length to which she depends on his loyalty and support. This ultimately leads to the fallout of their relationship when he has an affair."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.2",
           "title": "Dramatic Choice #2: Parallelism",
           "tag": "Part 3 · Dramatic Choice #2",
           "sceneLink": null,
@@ -217,7 +254,7 @@ window.FENCES_CONTENT = {
           ]
         },
         {
-          "id": "3.2",
+          "id": "3.3",
           "title": "Evidence #2",
           "tag": "Part 1 · Evidence",
           "sceneLink": "Porch",
@@ -245,7 +282,7 @@ window.FENCES_CONTENT = {
           ]
         },
         {
-          "id": "3.3",
+          "id": "3.4",
           "title": "Troy",
           "tag": "Part 2 · Character Analysis",
           "sceneLink": null,
@@ -290,43 +327,6 @@ window.FENCES_CONTENT = {
       "cards": [
         {
           "id": "4.1",
-          "title": "Dramatic Choice #1: Symbolism",
-          "tag": "Part 3 · Dramatic Choice #1",
-          "sceneLink": "Fence",
-          "scoreboard": null,
-          "note": null,
-          "chunks": [
-            {
-              "label": "Specific Moment",
-              "blocks": [
-                {
-                  "type": "p",
-                  "text": "Bono’s explanation of why Rose wants Troy and Cory to finish building the fence. He states that “Some people build fences to keep people out…and other people build fences to keep people in. Rose wants to hold on to you all. She loves you.”"
-                }
-              ]
-            },
-            {
-              "label": "How Wilson Uses It",
-              "blocks": [
-                {
-                  "type": "p",
-                  "text": "Wilson uses symbolism to emphasize the disparity in Rose and Troy’s values concerning their relationship. Rose values loyalty and wants to “hold on to” Troy. Troy does not understand this sentiment, as he originally questions why Rose wants the fence, saying that “She ain’t got nothing nobody want.”, ==not realizing that he himself is what Rose wants to keep inside the fence.=="
-                }
-              ]
-            },
-            {
-              "label": "What It Reveals",
-              "blocks": [
-                {
-                  "type": "p",
-                  "text": "This choice reveals how the play emphasizes the importance of understanding each other’s values in a relationship. Troy has been in a relationship with Rose for nearly two decades, but still does not understand the length to which she depends on his loyalty and support. This ultimately leads to the fallout of their relationship when he has an affair."
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "4.2",
           "title": "The Fence: Separation vs. Connection",
           "tag": "Part 4 · Fence Interpretation 1",
           "sceneLink": "Fence",
@@ -369,7 +369,7 @@ window.FENCES_CONTENT = {
           ]
         },
         {
-          "id": "4.3",
+          "id": "4.2",
           "title": "Evidence #3",
           "tag": "Part 1 · Evidence",
           "sceneLink": "Porch",
@@ -397,7 +397,7 @@ window.FENCES_CONTENT = {
           ]
         },
         {
-          "id": "4.4",
+          "id": "4.3",
           "title": "Rose",
           "tag": "Part 2 · Character Analysis",
           "sceneLink": null,
@@ -705,7 +705,7 @@ window.FENCES_CONTENT = {
     },
     {
       "section": "Part 3 · Dramatic Choices",
-      "where": "#2: Stop 3 · #1: Stop 4"
+      "where": "#1 and #2: Stop 3"
     },
     {
       "section": "Part 4 · The Fence",

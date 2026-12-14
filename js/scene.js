@@ -26,7 +26,23 @@ const CAMERA_PRESETS = {
   house1957: { target: [0.3, 2.9, 1.8],  radius: 20,   azimuth: 0.42,  elevation: 0.13 },
   houseActII:{ target: [-1.2, 2.4, 3.0], radius: 18,   azimuth: -0.34, elevation: 0.17 },
   house1958: { target: [0.1, 1.45, 5.3], radius: 17,   azimuth: 0.1,   elevation: 0.35 },
-  house1965: { target: [0.3, 2.6, 1.8],  radius: 20,   azimuth: 0.36,  elevation: 0.2 }
+  house1965: { target: [0.3, 2.6, 1.8],  radius: 20,   azimuth: 0.36,  elevation: 0.2 },
+  // Close-ups for the hotspots (house world)
+  porchClose: { target: [1.2, 1.6, 1.8],   radius: 8,   azimuth: 0.35,  elevation: 0.18 },
+  stepsClose: { target: [0, 0.45, 2.9],    radius: 4.1, azimuth: 0.25,  elevation: 0.32 },  // camera inside the fence
+  fenceClose: { target: [-4.0, 1.0, 7.4],  radius: 9,   azimuth: -0.6,  elevation: 0.22 },
+  gateClose:  { target: [-0.9, 0.8, 8.0],  radius: 6.5, azimuth: 0.15,  elevation: 0.28 },  // shut gate + Cory's bag
+  treeClose:  { target: [-3.4, 1.4, 5.6],  radius: 4.5, azimuth: 1.25,  elevation: 0.12 }   // from inside the yard; target = rag ball once built
+};
+
+// ---------- Hotspots ----------
+// Keys match "Scene link:" in content.md. A pin shows only while the current card links to it.
+const HOTSPOTS = {
+  Porch: { world: 'house', label: 'The porch',              position: [2.4, 2.0, 2.2],   camera: 'porchClose' },
+  Steps: { world: 'house', label: 'The front steps',        position: [0, 0.55, 2.85],   camera: 'stepsClose' },
+  Fence: { world: 'house', label: 'The fence',              position: [-4.2, 1.1, 7.62], camera: 'fenceClose' },
+  Gate:  { world: 'house', label: "The gate, Cory's things", position: [-0.6, 1.3, 7.7],  camera: 'gateClose' },
+  Tree:  { world: 'house', label: 'The tree and rag ball',  position: [-3.4, 1.4, 5.6],  camera: 'treeClose' }   // moved onto the rag ball once built
 };
 
 // ---------- What each timeline stop shows ----------
@@ -45,6 +61,9 @@ const STOPS = {
 };
 
 const stage = document.getElementById('stage');
+
+// Camera moves must finish on time even when a slow laptop drops frames
+if (window.gsap) gsap.ticker.lagSmoothing(0);
 const debug = new URLSearchParams(location.search).has('debug');
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -73,7 +92,12 @@ const fadeEl = document.createElement('div');
 fadeEl.className = 'stage-fade';
 const statusEl = document.createElement('p');
 statusEl.className = 'stage-status';
-stage.append(fadeEl, statusEl);
+// "Wide view": appears after any camera move away from the stop's shot, so nobody gets stuck zoomed in
+const wideButton = document.createElement('button');
+wideButton.type = 'button';
+wideButton.className = 'stage-wide';
+wideButton.textContent = 'Wide view';
+stage.append(fadeEl, statusEl, wideButton);
 let debugEl = null;
 if (debug) {
   debugEl = document.createElement('pre');
@@ -194,6 +218,7 @@ function placeCamera(presetName) {
 
 // Fly from wherever the camera is to a preset
 function flyCamera(presetName, seconds) {
+  if (presetName === 'treeClose' && twoYards.ragBall) CAMERA_PRESETS.treeClose.target = twoYards.ragBall.toArray();
   const p = CAMERA_PRESETS[presetName];
   userTurn.goalAzimuth = 0;
   userTurn.goalElevation = 0;
@@ -246,7 +271,8 @@ function positionCamera(dt, time) {
   hover.y += (hover.goalY - hover.y) * follow(3);
 
   // Slow drift after a few seconds without input
-  const idle = prefersReducedMotion ? 0 : THREE.MathUtils.clamp((performance.now() - lastTouched - 2500) / 4000, 0, 1);
+  // (not while showing a hotspot: the pin and its label should hold still)
+  const idle = prefersReducedMotion || zoomedTo ? 0 : THREE.MathUtils.clamp((performance.now() - lastTouched - 2500) / 4000, 0, 1);
 
   // Narrow or tall stage: back the camera off so the set still fits
   const aspect = camera.aspect;
@@ -271,7 +297,9 @@ let currentStop = null;
 let shownWorld = null;
 let switchToken = 0;   // a newer stop request cancels an older one that is still waiting
 
+let fading = false;
 function setFade(on) {
+  fading = on;
   fadeEl.classList.toggle('is-on', on);
   return new Promise(resolve => setTimeout(resolve, on && !prefersReducedMotion ? FADE_MS : 0));
 }
@@ -303,6 +331,8 @@ function applyStopState(stop, instant) {
 async function goToStop(stop) {
   if (stop === currentStop) return;
   currentStop = stop;
+  zoomedTo = null;
+  hidePinLabels();
   const token = ++switchToken;
   const config = STOPS[stop];
 
@@ -364,6 +394,102 @@ function buildAheadAfter(stop) {
   }, 400);
 }
 
+// ---------- Pins + close-ups ----------
+let activeLink = document.body.dataset.sceneLink || null;   // hotspot the current card links to
+let zoomedTo = null;                                          // hotspot the camera is showing, if any
+
+const pins = {};
+const pinLayer = document.createElement('div');
+pinLayer.className = 'pin-layer';
+stage.append(pinLayer);
+Object.entries(HOTSPOTS).forEach(([id, spot]) => {
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = 'pin';
+  pin.setAttribute('aria-label', 'Show in the scene: ' + spot.label);
+  pin.innerHTML = '<span class="pin-dot"></span><span class="pin-label">' + spot.label + '</span>';
+  pin.addEventListener('click', event => {
+    focusHotspot(id);
+    if (event.detail > 0) pin.blur();   // keep Space = Next after a mouse/touch click
+  });
+  pinLayer.append(pin);
+  pins[id] = { el: pin, spot, point: new THREE.Vector3(), shown: false };
+});
+
+// Restart the burst animation (pins pulse harder when they appear or are pointed at)
+function burstPin(pin) {
+  pin.el.classList.remove('is-burst');
+  void pin.el.offsetWidth;
+  pin.el.classList.add('is-burst');
+}
+
+function hidePinLabels() {
+  Object.values(pins).forEach(pin => pin.el.classList.remove('is-labeled'));
+}
+
+function focusHotspot(id) {
+  const pin = pins[id];
+  if (!pin || pin.spot.world !== shownWorld || fading) return;
+  zoomedTo = id;
+  flyCamera(pin.spot.camera, FLY_SECONDS);
+  hidePinLabels();
+  pin.el.classList.add('is-labeled');
+  burstPin(pin);
+}
+
+function goWide() {
+  if (!currentStop || !STOPS[currentStop].camera) return;
+  zoomedTo = null;
+  hidePinLabels();
+  flyCamera(STOPS[currentStop].camera, 1.2);
+}
+
+wideButton.addEventListener('click', event => {
+  goWide();
+  if (event.detail > 0) wideButton.blur();
+});
+
+document.addEventListener('fences:cardchange', event => {
+  activeLink = event.detail.sceneLink;
+  if (zoomedTo && zoomedTo !== activeLink) goWide();
+});
+document.addEventListener('fences:navigate', () => { if (zoomedTo || cameraTurned()) goWide(); });
+document.addEventListener('fences:focus', event => focusHotspot(event.detail.hotspot));
+
+function cameraTurned() {
+  return Math.abs(userTurn.goalAzimuth) > 0.05 || Math.abs(userTurn.goalElevation) > 0.03;
+}
+
+// Each frame: put the active pin over its 3D point, hide the others, show/hide "Wide view"
+let wideShown = false;
+function updatePins() {
+  for (const [id, pin] of Object.entries(pins)) {
+    let show = id === activeLink && pin.spot.world === shownWorld && !fading;
+    if (show) {
+      if (id === 'Tree' && twoYards.ragBall) pin.point.copy(twoYards.ragBall);
+      else pin.point.fromArray(pin.spot.position);
+      pin.point.project(camera);
+      show = pin.point.z < 1 && Math.abs(pin.point.x) < 0.98 && Math.abs(pin.point.y) < 0.98;
+      if (show) {
+        const x = (pin.point.x * 0.5 + 0.5) * stage.clientWidth;
+        const y = (-pin.point.y * 0.5 + 0.5) * stage.clientHeight;
+        pin.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      }
+    }
+    if (show !== pin.shown) {
+      pin.shown = show;
+      pin.el.classList.toggle('is-visible', show);
+      if (show) burstPin(pin);
+      else pin.el.classList.remove('is-labeled');
+    }
+  }
+  const wantWide = !fading && !!shownWorld && (zoomedTo !== null || cameraTurned());
+  if (wantWide !== wideShown) {
+    wideShown = wantWide;
+    wideButton.classList.toggle('is-visible', wantWide);
+  }
+}
+
 document.addEventListener('fences:stopchange', event => {
   const stop = event.detail.stop;
   goToStop(stop).then(() => buildAheadAfter(stop));
@@ -396,6 +522,7 @@ function frame() {
   positionCamera(dt, time);
   prison.followCamera(camera.position);
   renderer.render(scene, camera);
+  updatePins();
 }
 frame();
 
@@ -405,4 +532,4 @@ const startStop = Number(document.body.dataset.stop) || 1;
 goToStop(startStop).then(() => buildAheadAfter(startStop));
 
 // For checking from the console: FencesScene.timings
-window.FencesScene = { timings, showTimings, goToStop };
+window.FencesScene = { timings, showTimings, goToStop, focusHotspot, goWide };

@@ -444,7 +444,7 @@ window.FENCES_CONTENT = {
           "id": "5.1",
           "title": "The Fence: Personal Freedom vs. Responsibility",
           "tag": "Part 4 · Fence Interpretation 2",
-          "sceneLink": "Fence",
+          "sceneLink": "Gate",
           "scoreboard": null,
           "note": null,
           "chunks": [

@@ -75,8 +75,12 @@
       const speaker = block.speaker
         ? '<span class="quote-speaker">' + escapeHtml(block.speaker) + '</span>'
         : '';
-      const sceneAttr = sceneLink ? ' data-scene="' + escapeHtml(sceneLink) + '"' : '';
-      return '<blockquote class="quote"' + sceneAttr + '>' + speaker + formatText(block.text) + '</blockquote>';
+      if (!sceneLink) return '<blockquote class="quote">' + speaker + formatText(block.text) + '</blockquote>';
+      // Linked to a hotspot: click / Enter flies the camera there (scene.js)
+      return '<blockquote class="quote" data-scene="' + escapeHtml(sceneLink) + '" role="button" tabindex="0"' +
+        ' aria-label="Show the ' + escapeHtml(sceneLink.toLowerCase()) + ' in the scene">' +
+        speaker + formatText(block.text) +
+        '<span class="quote-link" aria-hidden="true">Show in scene</span></blockquote>';
     }
     if (block.type === 'list') {
       const items = block.items.map(function (item) {
@@ -116,6 +120,21 @@
     Array.prototype.forEach.call(fresh.querySelectorAll('.chunk'), function (chunkEl) {
       chunkEl.addEventListener('click', function () {
         setActiveChunk(Number(chunkEl.dataset.chunk), true);
+      });
+    });
+
+    // Quote callouts with a Scene link fly the camera to that hotspot
+    Array.prototype.forEach.call(fresh.querySelectorAll('.quote[data-scene]'), function (quoteEl) {
+      function focusHotspot() {
+        document.dispatchEvent(new CustomEvent('fences:focus', { detail: { hotspot: quoteEl.dataset.scene } }));
+      }
+      quoteEl.addEventListener('click', focusHotspot);
+      quoteEl.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          focusHotspot();
+        }
       });
     });
 
@@ -163,6 +182,20 @@
     els.stageScene.textContent = '[3D scene: ' + entry.stop.scene + ']';
 
     announceStop(entry.stop.number);
+    announceCard(entry);
+  }
+
+  // Tell scene.js which hotspot (if any) the current card links to
+  function announceCard(entry) {
+    document.body.dataset.sceneLink = entry.card.sceneLink || '';
+    document.dispatchEvent(new CustomEvent('fences:cardchange', {
+      detail: { stop: entry.stop.number, card: entry.card.id, sceneLink: entry.card.sceneLink || null }
+    }));
+  }
+
+  // Next / Back / timeline: scene.js returns the camera to the stop's wide shot
+  function announceNavigate() {
+    document.dispatchEvent(new CustomEvent('fences:navigate'));
   }
 
   // Tell scene.js (a module that may load later) which stop is on screen
@@ -211,6 +244,7 @@
         '<span class="led-value">' + Led.render(stop.year) + '</span>';
       cell.addEventListener('click', function (event) {
         hideHint();
+        announceNavigate();
         goToCard(firstCardOfStop[i], 0);
         // After a mouse click, drop focus so Space still means "Next"
         if (event.detail > 0) cell.blur();
@@ -248,6 +282,7 @@
   // ---------- Next / Back ----------
   function next() {
     hideHint();
+    announceNavigate();
     const chunkCount = cards[cardIndex].card.chunks.length;
     if (chunkIndex < chunkCount - 1) setActiveChunk(chunkIndex + 1, true);
     else if (cardIndex < cards.length - 1) goToCard(cardIndex + 1, 0);
@@ -255,6 +290,7 @@
 
   function back() {
     hideHint();
+    announceNavigate();
     if (chunkIndex > 0) setActiveChunk(chunkIndex - 1, true);
     else if (cardIndex > 0) goToCard(cardIndex - 1, 'last');
   }
@@ -275,7 +311,7 @@
 
   document.addEventListener('keydown', function (event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const onButton = event.target.tagName === 'BUTTON';
+    const onButton = !!(event.target.closest && event.target.closest('button, [role="button"]'));
 
     if (event.key === 'ArrowRight') {
       event.preventDefault();

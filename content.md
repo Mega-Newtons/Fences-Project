@@ -169,7 +169,7 @@ Scene: house, fence finished, Cory outside the gate
 
 ### 5.1 · The Fence: Personal Freedom vs. Responsibility
 Tag: Part 4 · Fence Interpretation 2
-Scene link: Fence
+Scene link: Gate
 
 #### Our Interpretation
 Before the fence is built and when Rose and Troy’s relationship is intact, Rose views building the fence as a responsibility to keep her family together. Troy views building the fence as a responsibility to fulfill Rose’s wishes. Though both view the fence as a responsibility, ==the unfinished fence represents the conflict in their relationship== as they both have different opinions on why the fence should be built. After their relationship falls apart, the finished fence and fulfilled bet between Troy and Bono represents a personal freedom from Rose’s responsibility to keep the family together, and Troy’s responsibility to keep Rose fulfilled, as both have been unsuccessful.

@@ -1271,6 +1271,8 @@ function chair(p,x,z,ry,m,cush,y=.75,tilt=0){const g=group(p,x,y,z,ry);g.rotatio
     setSunFocus,
     setHouseState,
     setViewport,
-    update
+    update,
+    // Where the rag ball hangs (world position), once the house is built
+    get ragBall() { return ragW; }
   };
 }

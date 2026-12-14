@@ -87,7 +87,8 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 - Quotes from the play (in “ ”) render as callouts: larger italic, brick-red left border. If the card has a `Scene link`, clicking the quote flies the camera to that hotspot and pulses it.
 - `==text==` = key sentence: marker highlight that draws in when the card opens.
 
-**Hotspots:** pulsing dots on Porch, Tree (rag ball), Fence, Steps, Gate. Click = camera moves there and shows a small label; if a card links to it, jump to that card. Hotspots are defined by world positions in `scene.js` (not by named objects). The house world has no named steps object: the steps are two low risers in the porch group; use their position.
+**Hotspots:** pulsing pins on Porch, Tree (rag ball), Fence, Steps, Gate (`HOTSPOTS` + close-up `CAMERA_PRESETS` in `scene.js`, world positions, not named objects). A pin shows only while the current card has a `Scene link` to it, and pulses when it appears. Tap a pin or a linked quote callout = camera flies to the close-up, pin pulses, label shows. "Wide view" button (bottom-right of the scene) appears after any camera move or drag; Next/Back/timeline also return the camera to the stop's wide shot. Cards with Scene links: 3.2 Porch, 4.1 Fence, 4.2 Fence, 4.3 Porch, 5.1 Gate, 5.2 Fence. Only 4.2 and 5.1 have quote callouts; the others link through their pin.
+main.js ↔ scene.js events: `fences:stopchange`, `fences:cardchange` {sceneLink}, `fences:navigate` (Next/Back/timeline), `fences:focus` {hotspot}.
 
 **Fence toggle (card 4.2):** two buttons. "Rose's view" = camera inside the yard looking at the house, warm light. "Troy's view" = camera on the street outside the fence, cool light. Each view shows its quote on a small sign nailed to a fence board.
 
@@ -112,7 +113,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 2. Timeline + switching stops. **(done, restyled as an LED scoreboard)**
 3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets. **(done)**
 4. All six stops + fence states.
-5. Hotspots + quote-to-camera links.
+5. Hotspots + quote-to-camera links. **(done)**
 6. Scoreboards.
 7. Fence toggle.
 8. Loading screen, fallback, polish.

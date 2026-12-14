@@ -88,6 +88,107 @@ html, body {
   pointer-events: none;
 }
 
+/* ---------- Hotspot pins ---------- */
+.pin-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pin {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;                   /* big enough to tap */
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: none;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.pin.is-visible { display: block; }
+.pin-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--brick);
+  box-shadow: 0 0 0 3px var(--whitewash), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.pin-dot::after {               /* the pulsing ring */
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 3px solid var(--whitewash);
+  animation: pinPulse 2.2s ease-out infinite;
+}
+.pin.is-burst .pin-dot::after { animation: pinBurst 0.8s ease-out 3, pinPulse 2.2s ease-out 2.4s infinite; }
+@keyframes pinPulse { 0% { transform: scale(1); opacity: 0.8; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes pinBurst { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+.pin:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; border-radius: 50%; }
+.pin-label {
+  position: absolute;
+  left: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+  border-radius: 4px;
+  background: rgba(20, 16, 12, 0.88);
+  color: var(--whitewash);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1rem;
+}
+.pin.is-labeled .pin-label { display: block; }
+
+/* "Wide view" button, bottom-right of the scene */
+.stage-wide {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--whitewash);
+  border-radius: 6px;
+  background: rgba(20, 16, 12, 0.78);
+  color: var(--whitewash);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+  touch-action: manipulation;
+}
+.stage-wide.is-visible { opacity: 1; visibility: visible; }
+.stage-wide:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; }
+
+/* Quote callouts that link to the scene */
+.quote[data-scene] { cursor: pointer; }
+.quote[data-scene]:focus-visible { outline: 3px solid #E2B84A; outline-offset: 4px; }
+.quote-link {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-head);
+  font-style: normal;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.72em;
+  color: var(--brick);
+}
+.quote-link::before { content: "\25B8\00a0"; }   /* small arrow */
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-dot::after, .pin.is-burst .pin-dot::after { animation: none; opacity: 0.6; transform: scale(1.5); }
+  .stage-wide { transition: none; }
+}
+
 /* With 3D running, the 2D placeholder only shows for stops that have no 3D yet */
 .stage.has-3d .stage-placeholder { display: none; }
 .stage.has-3d.is-2d .stage-placeholder { display: flex; }
@@ -369,7 +470,6 @@ html, body {
   font-size: 0.8em;
   color: var(--brick);
 }
-.quote[data-scene] { cursor: pointer; } /* camera link wired in step 5 */
 
 /* ---------- Key sentence marker (draws in) ---------- */
 mark {

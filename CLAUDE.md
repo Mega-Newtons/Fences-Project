@@ -77,7 +77,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 - Loading: build the house world in the background while stop 1 is on screen. If still slow on a school laptop (tested after step 3), bake canvas textures to image files or generate them at half resolution.
 
 ## Hosting (GitHub Pages)
-- Site URL once enabled: `https://mega-newtons.github.io/Fences-Project-Kaustubh-Gauri-Neel-/`. Deploys straight from the repo files (no build): `.nojekyll` is in the root so Pages serves everything as-is.
+- Site URL once enabled: `https://mega-newtons.github.io/Fences-Project/`. Deploys straight from the repo files (no build): `.nojekyll` is in the root so Pages serves everything as-is.
 - Setup is a repo-settings change the session cannot make (the API is blocked here): Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: the default branch (`claude/sleepy-goldberg-wm7wrq` at the time of writing), folder `/ (root)` → Save.
 - GitHub Pages needs a public repo on a free account (private repos need a paid plan). The repo is currently private.
 - Pages serves what is pushed to that branch, so every push to it goes live. `reference/` (the original scene files) is served too, harmless.

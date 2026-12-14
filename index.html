@@ -10,7 +10,7 @@
 <body>
   <div class="app">
 
-    <!-- Left: 3D scene (step 3). Placeholder for now. -->
+    <!-- Left: 3D scene (js/scene.js puts its canvas here). The placeholder shows when a stop has no 3D. -->
     <section class="stage" id="stage" aria-label="Scene">
       <div class="stage-placeholder">
         <p class="stage-stop" id="stageStop"></p>
@@ -40,7 +40,7 @@
     <nav class="timeline" id="timeline" aria-label="Timeline"></nav>
   </div>
 
-  <!-- three.js is self-hosted. scene.js (step 3) imports it as "three". -->
+  <!-- three.js is self-hosted. scene.js imports it as "three". -->
   <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
@@ -48,5 +48,6 @@
   <script src="js/content.js"></script>
   <script src="js/led.js"></script>
   <script src="js/main.js"></script>
+  <script type="module" src="js/scene.js"></script>
 </body>
 </html>

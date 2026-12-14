@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const lines = fs.readFileSync(path.join(root, 'content.md'), 'utf8').split('\n');
+const lines = fs.readFileSync(path.join(root, 'content.md'), 'utf8').split(/\r?\n/);
 
 const data = { stops: [], contents: [] };
 let stop = null;

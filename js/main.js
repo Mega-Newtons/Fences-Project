@@ -157,10 +157,21 @@
 
     updateTimeline(entry.stop.number - 1, entry);
 
-    // Header + stage placeholder
+    // Header + 2D placeholder (shown when a stop has no 3D, or WebGL is off)
     els.stop.textContent = 'Stop ' + entry.stop.number + ' · ' + entry.stop.title;
     els.stageStop.textContent = 'Stop ' + entry.stop.number + ' · ' + entry.stop.title;
     els.stageScene.textContent = '[3D scene: ' + entry.stop.scene + ']';
+
+    announceStop(entry.stop.number);
+  }
+
+  // Tell scene.js (a module that may load later) which stop is on screen
+  let announcedStop = null;
+  function announceStop(stopNumber) {
+    if (stopNumber === announcedStop) return;
+    announcedStop = stopNumber;
+    document.body.dataset.stop = String(stopNumber);
+    document.dispatchEvent(new CustomEvent('fences:stopchange', { detail: { stop: stopNumber } }));
   }
 
 

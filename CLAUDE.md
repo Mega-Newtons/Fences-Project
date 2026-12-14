@@ -9,7 +9,8 @@ You help me code it. All text lives in `content.md`. Use it word for word. Never
 - three.js r170 for 3D, GSAP for camera moves and transitions.
 - **All 3D geometry is built in code** (procedural meshes + canvas-drawn textures). There are no `.glb` files, no GLTFLoader, no Draco/meshopt, no texture files.
 - Teacher's device: Surface laptop, touchscreen, high-DPI, probably Edge. Taps must work everywhere, nothing may depend on hover (hover styles only inside `@media (hover: hover)`), 3D pixel ratio capped at 1.5, test in Edge (Chromium).
-- Hosting: GitHub Pages (set up after step 3). Use relative paths only.
+- Hosting: GitHub Pages (later). Use relative paths only, and match file-name case exactly (Pages is case-sensitive, Windows is not).
+- Windows: `.gitattributes` keeps LF endings; `tools/build-content.js` accepts CRLF `content.md`. Run locally with VS Code Live Server (no Python/Node needed).
 - Everything is self-hosted. No CDN links anywhere: `vendor/` (three, GSAP) and `fonts/` (woff2). School networks may block CDNs.
 - Must run smoothly on a school laptop + projector (and a Chromebook).
 - Run with a local server (VS Code Live Server or `npx serve`), not by double-clicking index.html.
@@ -21,11 +22,11 @@ css/style.css
 js/main.js            navigation, cards, timeline, scoreboards
 js/led.js             LED text helper (ghost segments + lit digits)
 js/content.js         GENERATED from content.md (node tools/build-content.js). Never edit by hand.
-js/scene.js           renderer, camera rig, presets, lighting, hotspots, stop controller
-js/worlds/shared.js   helpers + materials used by every world (textures, instancing, sway shader)
-js/worlds/farm.js     Alabama farm, 1918
-js/worlds/house.js    Maxson house + yard + fence boards + tree + gate
-js/worlds/prison.js   prison exercise yard, 1930s
+js/scene.js           renderer, camera rig + presets, stop table, world switching, build timing (?debug)
+js/worlds/two-yards.js farm (1918) + Maxson house/yard, ported from reference/fences-two-yards.html.
+                      Top: original modelling code, kept as written. Bottom: readable site code
+                      (LOOKS lighting presets, setHouseState: fence fraction/gate/bag/weathering, update).
+js/worlds/prison.js   prison exercise yard, 1930s (step 3b)
 content.md            all text
 tools/build-content.js
 vendor/three/         three.module.min.js + addons/controls/OrbitControls.js + addons/utils/BufferGeometryUtils.js
@@ -107,7 +108,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 ## Build order (one step per session)
 1. Layout, text panel, cards from content.md, chunks, Next/Back. No 3D yet. **(done)**
 2. Timeline + switching stops. **(done, restyled as an LED scoreboard)**
-3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets.
+3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets. **(3a done: farm + house. 3b: prison)**
 4. All six stops + fence states.
 5. Hotspots + quote-to-camera links.
 6. Scoreboards.

@@ -1,0 +1,124 @@
+# Project: Fences website
+
+School group project: an interactive website presenting our analysis of August Wilson's *Fences*. The site IS our presentation. The teacher clicks through it on the projector while we read our text aloud, and she reads the text herself too. So: full text always on screen, beautiful, and easy to navigate for someone who has never seen it.
+
+You help me code it. All text lives in `content.md`. Use it word for word. Never rewrite, shorten, or add to our analysis. `[NEEDS TEXT]` = placeholder, show as gray italic.
+
+## Stack
+- Plain HTML, CSS, JS. No frameworks, no build step (the only script is `tools/build-content.js`, which turns `content.md` into `js/content.js`).
+- three.js r170 for 3D, GSAP for camera moves and transitions.
+- **All 3D geometry is built in code** (procedural meshes + canvas-drawn textures). There are no `.glb` files, no GLTFLoader, no Draco/meshopt, no texture files.
+- Everything is self-hosted. No CDN links anywhere: `vendor/` (three, GSAP) and `fonts/` (woff2). School networks may block CDNs.
+- Must run smoothly on a school laptop + projector (and a Chromebook).
+- Run with a local server (VS Code Live Server or `npx serve`), not by double-clicking index.html.
+
+## Files
+```
+index.html
+css/style.css
+js/main.js            navigation, cards, timeline, scoreboards
+js/content.js         GENERATED from content.md (node tools/build-content.js). Never edit by hand.
+js/scene.js           renderer, camera rig, presets, lighting, hotspots, stop controller
+js/worlds/shared.js   helpers + materials used by every world (textures, instancing, sway shader)
+js/worlds/farm.js     Alabama farm, 1918
+js/worlds/house.js    Maxson house + yard + fence boards + tree + gate
+js/worlds/prison.js   prison exercise yard, 1930s
+content.md            all text
+tools/build-content.js
+vendor/three/         three.module.min.js + addons/controls/OrbitControls.js + addons/utils/BufferGeometryUtils.js
+vendor/gsap/          gsap.min.js, ScrollTrigger.min.js
+fonts/                woff2 + fonts.css
+images/               one still image per stop (fallback)
+reference/            original standalone scene files. Source to port from. Not loaded by the site.
+```
+
+## Look
+- 1957 Pittsburgh backyard. Wood #6B4F3A, whitewash #EDE6D6, brick red #9C3B2E, dusty sky #B8C4C9, ink #2B2520.
+- Scoreboards: green #1F3B2D, cream #F2E8D0.
+- Fonts (self-hosted in `fonts/`): Zilla Slab for headings, Source Serif 4 for body, Oswald for scoreboard tiles. Special Elite and Allerta Stencil are only for canvas textures inside the prison scene.
+
+## Layout
+- Left ~55%: 3D scene. Right ~45%: text panel styled like a clean cream page. Text column max 65ch, 19px, line-height 1.6.
+- Bottom: timeline bar, always visible.
+- Top-left: "Contents" button, opens the contents scoreboard.
+- Under 900px wide: 3D on top (40vh), text below.
+
+## Site map: 6 timeline stops
+Each stop has cards (see content.md). Each card shows its rubric tag in small caps (e.g. "Part 3 · Dramatic Choice #2").
+
+One shared `WebGLRenderer`. Three worlds, built lazily: `farm`, `house`, `prison`. The house world is reused for stops 3–6 and changes state per stop.
+
+| Stop | World / state | Fence | Lighting | Cards |
+|---|---|---|---|---|
+| 1 · Where Troy's From | `farm` (Alabama, 1918) | none (farm rail fences only) | hazy, faded, sepia (memory) | 1.1 Title · 1.2 Question · 1.3 Thesis · 1.4 Evidence #1 · 1.5 Troy's Father |
+| 2 · Prison | `prison` (state penitentiary, 1930s) | prison walls + chain-link (built in) | cold, faded | 2.1 Context |
+| 3 · 1957, Act I | `house` 1957 | a few boards (~15%) | warm afternoon | 3.1 Dramatic Choice #2 · 3.2 Evidence #2 · 3.3 Troy |
+| 4 · Act II | `house` 1957, next morning | half built (~50%) | cooler, overcast | 4.1 Dramatic Choice #1 · 4.2 Fence Interpretation 1 · 4.3 Evidence #3 · 4.4 Rose |
+| 5 · Cory Leaves | `house` 1958 | finished, gate shut, Cory's things outside | dusk | 5.1 Fence Interpretation 2 · 5.2 Complexity |
+| 6 · 1965, Troy's Death | `house` 1965 | finished, weathered | gray morning | 6.1 FRQ · 6.2 Reflections · 6.3 Closing |
+
+Fence stages = how many boards are up. Posts and rails always stand; boards appear (instanced, animated) as a fraction of the total. The fraction is a per-stop setting in `scene.js`, not a model file.
+
+## Navigation (the teacher drives it)
+- Big Next / Back buttons at the bottom of the text panel. Arrow keys and space also work.
+- Each card is split into labeled chunks (`####` in content.md, shown as small caps). Active chunk at full opacity, the rest ~55%. Next goes to the next chunk, then the next card, then the next stop. Clicking any chunk makes it active.
+- New stop: camera flies to that scene (~1.5s), fence and lighting update, timeline updates.
+- First load: one-line hint, "Click Next or the timeline to move through Troy's life."
+- No name tags on analysis cards. Names appear only in the Reflections scoreboard.
+
+## Components
+**Timeline:** 6 circles styled as baseballs (red stitching), label + year under each. Active one glows; the line fills in as you move forward. Click = jump to that stop's first card.
+
+**Text panel**
+- Quotes from the play (in “ ”) render as callouts: larger italic, brick-red left border. If the card has a `Scene link`, clicking the quote flies the camera to that hotspot and pulses it.
+- `==text==` = key sentence: marker highlight that draws in when the card opens.
+
+**Hotspots:** pulsing dots on Porch, Tree (rag ball), Fence, Steps, Gate. Click = camera moves there and shows a small label; if a card links to it, jump to that card. Hotspots are defined by world positions in `scene.js` (not by named objects). The house world has no named steps object: the steps are two low risers in the porch group; use their position.
+
+**Fence toggle (card 4.2):** two buttons. "Rose's view" = camera inside the yard looking at the house, warm light. "Troy's view" = camera on the street outside the fence, cool light. Each view shows its quote on a small sign nailed to a fence board.
+
+**Scoreboards:** old hand-turned ballpark scoreboard. Dark green, cream block letters, tiles flip (CSS 3D rotateX) when opened.
+1. FRQ (card 6.1): columns A–E. Click = tile flips, prompt shows in the text panel. C is lit as our choice and also opens our paragraph.
+2. Reflections (card 6.2): a line score. Rows = 3 members, columns = Q1 Q2 Q3. Click a cell = that answer in the text panel, with name + question on top. Click a name = all 3 of that person's answers.
+3. Contents (button): "out-of-town scores" style. Rows = Part 1–4, FRQ, Reflections, each showing its stop(s). Click = jump there.
+
+**Ending:** after 6.3, camera pulls back slowly across all six scenes.
+
+## Performance
+- Loading screen: progress bar drawn as fence boards filling in.
+- One renderer, one scene. Build worlds lazily: farm first, then idle-build the next stop's world. Hide (`visible=false`) worlds that are not on screen; dispose a world's geometry/textures when it is two or more stops behind and rebuild on demand.
+- Texture generation is the expensive part (canvas drawing + normal maps, several seconds on a slow CPU). Build in chunks across frames so the page never freezes, and show progress.
+- Cap pixel ratio at 1.5 (1.25 on Chromebook-class), shadow map 2048 max (1024 on low tier), no per-frame allocations, pause the render loop when the tab is hidden or 3D is skipped.
+- Tier detection at startup: weak GPU, WebGL failure, or `prefers-reduced-motion` → lower settings or still images.
+- "Skip 3D" toggle shows a still image per stop from `images/`. Fall back to that automatically if WebGL fails.
+- All analysis text must stay readable and complete without the 3D.
+
+## Build order (one step per session)
+1. Layout, text panel, cards from content.md, chunks, Next/Back. No 3D yet. **(done)**
+2. Timeline + switching stops.
+3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets.
+4. All six stops + fence states.
+5. Hotspots + quote-to-camera links.
+6. Scoreboards.
+7. Fence toggle.
+8. Loading screen, fallback, polish.
+
+## How we work
+- One step at a time.
+- Always say which file and where the code goes.
+- Give complete functions or files I can paste. No "..." fragments.
+- Code stays readable: clear names, short comments where useful. Caveman mode is for chat, not code.
+
+## Communication style: caveman mode
+- Extremely concise. Max useful info per token.
+- Casual, like a dev friend. No formal language.
+- No intros, conclusions, summaries, or filler.
+- Don't repeat my question. Don't narrate what you're about to do. Just do it.
+- Don't explain obvious stuff. Code over explanation.
+- Bug fix: show the fix + the one essential reason.
+- Short sentences. Fragments fine. Few bullets/headings.
+- Never say "Certainly!", "Great question!", "Let's dive in!", "I hope this helps!"
+- Works → say so in one sentence. Broken → name the problem, fix it.
+- Ask questions only when genuinely necessary.
+
+Default rule: think deeply, respond briefly. Caveman mode never means less accurate.

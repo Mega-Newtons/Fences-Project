@@ -26,7 +26,8 @@ js/scene.js           renderer, camera rig + presets, stop table, world switchin
 js/worlds/two-yards.js farm (1918) + Maxson house/yard, ported from reference/fences-two-yards.html.
                       Top: original modelling code, kept as written. Bottom: readable site code
                       (LOOKS lighting presets, setHouseState: fence fraction/gate/bag/weathering, update).
-js/worlds/prison.js   prison exercise yard, 1930s (step 3b)
+js/worlds/prison.js   prison exercise yard, 1930s, ported from reference/prison-yard-1962.html
+                      (original code kept as written; no bus/pickup/floodlights; cold faded DAY only)
 content.md            all text
 tools/build-content.js
 vendor/three/         three.module.min.js + addons/controls/OrbitControls.js + addons/utils/BufferGeometryUtils.js
@@ -64,7 +65,8 @@ One shared `WebGLRenderer`. Three worlds, built lazily: `farm`, `house`, `prison
 Fence stages = how many boards are up. Posts and rails always stand; boards appear (instanced, animated) as a fraction of the total. The fraction is a per-stop setting in `scene.js`, not a model file.
 
 ### Decisions
-- Prison scene: 1930s, day lighting only. Remove the bus, pickup and floodlight poles. Remove "1962" from the title card, HTML title and RNG seed. Keep the baseball game (Troy learns to play there).
+- Prison scene: 1930s, cold faded day lighting only. Bus, pickup and floodlight poles removed. The original's title card and HTML title are not ported. The RNG seed `rng(1962)` stays so the layout doesn't change. Baseball game kept (Troy learns to play there).
+- Background build order: while stop 1 is up, build prison, then house.
 - Card 2.1 text is written by the group. Leave it `[NEEDS TEXT]`.
 - Stop 5: no Cory figure exists in the house world. Put a duffel bag with his things outside the shut gate. Card 5.1's visual-choice text points at it.
 - Stop 6: gate stays ajar.
@@ -108,7 +110,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 ## Build order (one step per session)
 1. Layout, text panel, cards from content.md, chunks, Next/Back. No 3D yet. **(done)**
 2. Timeline + switching stops. **(done, restyled as an LED scoreboard)**
-3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets. **(3a done: farm + house. 3b: prison)**
+3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets. **(done)**
 4. All six stops + fence states.
 5. Hotspots + quote-to-camera links.
 6. Scoreboards.

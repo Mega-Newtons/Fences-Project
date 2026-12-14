@@ -3,13 +3,13 @@
 // ("fences:stopchange" event) and moves the camera, lighting and fence to match.
 //
 // Worlds are built lazily, in small slices so the page never freezes:
-//   farm  (stop 1) first, then the house (stops 3-6) in the background.
-//   prison (stop 2) arrives in step 3b; until then stop 2 shows the 2D placeholder.
+//   farm (stop 1) first, then in the background while stop 1 is up: prison (stop 2), then house (stops 3-6).
 //
 // Add ?debug to the URL to see build times in the corner of the scene.
 
 import * as THREE from 'three';
 import { createTwoYards } from './worlds/two-yards.js';
+import { createPrison } from './worlds/prison.js';
 
 const MAX_PIXEL_RATIO = 1.5;      // Surface / high-DPI screens: sharp enough, much cheaper
 const FLY_SECONDS = 1.5;          // camera move between stops
@@ -22,6 +22,7 @@ const SLICE_MS = 24;              // build work per slice before giving the brow
 // elevation = angle above the ground.
 const CAMERA_PRESETS = {
   farm:      { target: [1.6, 2.2, 0.5],  radius: 19.5, azimuth: -0.55, elevation: 0.15 },
+  prisonYard:{ target: [2, 5, -4],       radius: 114,  azimuth: -0.55, elevation: 0.38 },  // walls + the ball game
   house1957: { target: [0.3, 2.9, 1.8],  radius: 20,   azimuth: 0.42,  elevation: 0.13 },
   houseActII:{ target: [-1.2, 2.4, 3.0], radius: 18,   azimuth: -0.34, elevation: 0.17 },
   house1958: { target: [0.1, 1.45, 5.3], radius: 17,   azimuth: 0.1,   elevation: 0.35 },
@@ -32,7 +33,7 @@ const CAMERA_PRESETS = {
 // house: fence = fraction of boards up, gate = 'none' | 'shut' | 'ajar'
 const STOPS = {
   1: { world: 'farm',  look: 'farmMemory',    camera: 'farm',       filter: 'is-memory' },
-  2: { world: null },                               // prison: step 3b
+  2: { world: 'prison', camera: 'prisonYard',  filter: 'is-faded' },
   3: { world: 'house', look: 'act1Afternoon', camera: 'house1957',
        house: { fence: 0.15, gate: 'none', lumber: true } },
   4: { world: 'house', look: 'act2Overcast',  camera: 'houseActII',
@@ -123,6 +124,13 @@ function makeStepper(name) {
     pieceLabel = label;
   }
 
+  // Wait for something (e.g. fonts) without counting the wait as build work
+  step.wait = async promise => {
+    closePiece(performance.now());
+    try { return await promise; }
+    finally { pieceStart = sliceStart = performance.now(); pieceLabel = 'after wait'; }
+  };
+
   step.finish = () => {
     closePiece(performance.now());
     record.wall = performance.now() - start;
@@ -135,10 +143,14 @@ function makeStepper(name) {
 const sharedStep = makeStepper('shared');
 const twoYards = createTwoYards(renderer, scene);
 sharedStep.finish();
+const prison = createPrison(renderer);
+scene.add(prison.group);
 
+// near/far: the prison is ten times bigger than the yards
 const worlds = {
-  farm:  { group: twoYards.farm,  build: twoYards.buildFarm,  sunFocus: [2, 0, 1], promise: null, ready: false, shown: false },
-  house: { group: twoYards.house, build: twoYards.buildHouse, sunFocus: [0, 0, 2], promise: null, ready: false, shown: false }
+  farm:   { group: twoYards.farm,  build: twoYards.buildFarm,  sunFocus: [2, 0, 1], near: 0.1, far: 2000, promise: null, ready: false, shown: false },
+  prison: { group: prison.group,   build: prison.build,                            near: 0.3, far: 3200, promise: null, ready: false, shown: false },
+  house:  { group: twoYards.house, build: twoYards.buildHouse, sunFocus: [0, 0, 2], near: 0.1, far: 2000, promise: null, ready: false, shown: false }
 };
 
 function ensureWorld(name) {
@@ -266,7 +278,14 @@ function setFade(on) {
 
 function showWorld(name) {
   Object.entries(worlds).forEach(([key, world]) => { world.group.visible = key === name; });
-  twoYards.env.visible = name !== null;
+  // The farm and house share one sky + sun + fog; the prison brings its own
+  twoYards.env.visible = name === 'farm' || name === 'house';
+  scene.fog = name === 'prison' ? prison.fog : twoYards.fog;
+  if (name) {
+    camera.near = worlds[name].near;
+    camera.far = worlds[name].far;
+    camera.updateProjectionMatrix();
+  }
   canvas.style.visibility = name ? 'visible' : 'hidden';
   stage.classList.toggle('is-2d', name === null);
   shownWorld = name;
@@ -274,8 +293,9 @@ function showWorld(name) {
 
 function applyStopState(stop, instant) {
   const config = STOPS[stop];
-  canvas.classList.remove('is-memory');
+  canvas.classList.remove('is-memory', 'is-faded');
   if (config.filter) canvas.classList.add(config.filter);
+  if (config.world === 'prison') { prison.applyLook(); return; }
   if (config.house) twoYards.setHouseState(config.house, instant);
   twoYards.setLook(config.look, instant ? 0 : LOOK_SECONDS);
 }
@@ -314,7 +334,7 @@ async function goToStop(stop) {
   if (token !== switchToken) return;
 
   showWorld(config.world);
-  twoYards.setSunFocus(...world.sunFocus);
+  if (world.sunFocus) twoYards.setSunFocus(...world.sunFocus);
   applyStopState(stop, true);
   placeCamera(config.camera);
 
@@ -330,9 +350,18 @@ async function goToStop(stop) {
   await setFade(false);
 }
 
-// While stop 1 is on screen, build the house in the background
+// Build the worlds of later stops in the background, one after another:
+// from stop 1 that is prison, then house; from stop 2 just the house.
+let buildingAhead = false;
 function buildAheadAfter(stop) {
-  if (stop <= 2 && !worlds.house.promise) setTimeout(() => ensureWorld('house'), 400);
+  if (buildingAhead) return;
+  const ahead = stop <= 1 ? ['prison', 'house'] : stop === 2 ? ['house'] : [];
+  if (!ahead.length) return;
+  buildingAhead = true;
+  setTimeout(async () => {
+    for (const name of ahead) await ensureWorld(name);
+    buildingAhead = false;
+  }, 400);
 }
 
 document.addEventListener('fences:stopchange', event => {
@@ -362,8 +391,10 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (document.hidden || !stageOnScreen || !shownWorld) return;
   const time = clock.elapsedTime;
-  twoYards.update(dt, time);
+  if (shownWorld === 'prison') prison.update(dt);
+  else twoYards.update(dt, time);
   positionCamera(dt, time);
+  prison.followCamera(camera.position);
   renderer.render(scene, camera);
 }
 frame();

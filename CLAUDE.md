@@ -90,7 +90,8 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 **Hotspots:** pulsing pins on Porch, Tree (rag ball), Fence, Steps, Gate (`HOTSPOTS` + close-up `CAMERA_PRESETS` in `scene.js`, world positions, not named objects). A pin shows only while the current card has a `Scene link` to it, and pulses when it appears. Tap a pin or a linked quote callout = camera flies to the close-up, pin pulses, label shows. "Wide view" button (bottom-right of the scene) appears after any camera move or drag; Next/Back/timeline also return the camera to the stop's wide shot. Cards with Scene links: 3.2 Porch, 4.1 Fence, 4.2 Fence, 4.3 Porch, 5.1 Gate, 5.2 Fence. Only 4.2 and 5.1 have quote callouts; the others link through their pin.
 main.js ↔ scene.js events: `fences:stopchange`, `fences:cardchange` {sceneLink}, `fences:navigate` (Next/Back/timeline), `fences:focus` {hotspot}.
 
-**Fence toggle (card 4.2):** two buttons. "Rose's view" = camera inside the yard looking at the house, warm light. "Troy's view" = camera on the street outside the fence, cool light. Each view shows its quote on a small sign nailed to a fence board.
+**Fence toggle (card 4.2):** an LED board in the scene (bottom-left) with ROSE'S VIEW and TROY'S VIEW. Arriving on 4.2 starts in Rose's view; leaving 4.2 hides the toggle and signs and restores stop 4's own camera and light. Rose's view = camera inside the yard looking at the house, the west fence along the left, light a little warmer than the Act II preset (`act2Rose`). Troy's view = camera on the street outside the half-built front fence, looking in, a little colder (`act2Troy`). Each view shows a painted sign nailed to the fence: "keep people in" (Rose, inside face of the west fence) / "nothing nobody want" (Troy, street side of the front fence); built lazily in `two-yards.js` (`showFenceSign`). Tapping Bono's quote in 4.2 switches to Rose's view, Troy's quote to Troy's view. "Wide view" returns to the active view. No hotspot pin on 4.2 (the toggle replaces it). Camera presets `roseView` / `troyView` use `exact: true` (no aspect pull-back) and a wider `fov`.
+event: `fences:fenceview` {view}.
 
 **Scoreboards:** same LED look as the timeline (`js/boards.js`, reusing `.led-*` classes and `Led.render()`). A short power-on flicker runs when a board first appears. No flip tiles. On cards 6.1 and 6.2 the board sits above the text (pinned while the text scrolls) and Next/Back step through its cells.
 1. FRQ (card 6.1): header PROMPT, cells A–E in 7-segment letters. C (our choice) is always full brightness with an amber outline; the others are dim. Tap a cell = its prompt shows; C also shows Our Paragraph under it.
@@ -117,7 +118,7 @@ Inline quotes: in a card with a Scene link, a full-line quote (5+ words) inside 
 4. All six stops + fence states.
 5. Hotspots + quote-to-camera links. **(done)**
 6. Scoreboards. **(done)**
-7. Fence toggle.
+7. Fence toggle. **(done)**
 8. Loading screen, fallback, polish.
 
 ## How we work

@@ -1064,6 +1064,10 @@ function chair(p,x,z,ry,m,cush,y=.75,tilt=0){const g=group(p,x,y,z,ry);g.rotatio
     act1Afternoon: { top: '#4f78b8', mid: '#f4d2a2', bot: '#8a6a50', glow: '#ffd8a0', fog: '#d8bfa0', fogD: 0.0072, hs: '#c8d4f0', hg: '#7a5a3a', hi: 1.15, sc: '#ffd49a', si: 3.4, sd: [-0.55, 0.45, 0.7], exp: 1.05, lamp: 0 },
     // Stop 4: Act II. Cooler, overcast.
     act2Overcast:  { top: '#7f8a98', mid: '#c2c6ca', bot: '#7e7c78', glow: '#d0d4d8', fog: '#aeb3b8', fogD: 0.0115, hs: '#c4ccd8', hg: '#5e5a54', hi: 1.55, sc: '#d8e0ea', si: 0.9, sd: [0.25, 0.85, 0.45], exp: 1.0,  lamp: 0 },
+    // Card 4.2, Rose's view: the Act II preset, a little warmer
+    act2Rose:      { top: '#8c929c', mid: '#d4c8ba', bot: '#807a72', glow: '#e4d4bd', fog: '#b9b0a6', fogD: 0.0108, hs: '#d0c9c6', hg: '#5e5850', hi: 1.55, sc: '#f2dcbc', si: 1.3, sd: [0.25, 0.85, 0.45], exp: 1.03, lamp: 0 },
+    // Card 4.2, Troy's view: the Act II preset, a little colder
+    act2Troy:      { top: '#74808e', mid: '#b4bcc6', bot: '#78797c', glow: '#c6d0dc', fog: '#a0a8b2', fogD: 0.0118, hs: '#b6c4d8', hg: '#585a5c', hi: 1.5,  sc: '#cddcf2', si: 0.75, sd: [0.25, 0.85, 0.45], exp: 0.98, lamp: 0 },
     // Stop 5: 1958, Cory leaves. Dusk, lights coming on (the original 1958 look).
     dusk1958:      { top: '#1e2b66', mid: '#ef9c86', bot: '#4a3a58', glow: '#ffa074', fog: '#9a7f96', fogD: 0.0082, hs: '#a4aee8', hg: '#6e4e3a', hi: 1.22, sc: '#ff9d6c', si: 2.2, sd: [-0.86, 0.1, 0.5], exp: 1.2,  lamp: 1 },
     // Stop 6: 1965, the morning of the funeral. Gray.
@@ -1200,6 +1204,52 @@ function chair(p,x,z,ry,m,cush,y=.75,tilt=0){const g=group(p,x,y,z,ry);g.rotatio
     setWeathered(!!state.weathered);
   }
 
+  // ---------- Fence signs (card 4.2) ----------
+  // A hand-painted sign nailed to the fence, one per view. Built the first time one is needed.
+  //   rose: inside the yard, on the left fence, low down, clear of the laundry and the tree, facing the yard ("keep people in")
+  //   troy: on the street side of the front fence, facing the street ("nothing nobody want")
+  const signs = {};
+
+  function signTexture(text) {
+    const c = canvas(1024, 323), g = c.getContext('2d');
+    g.fillStyle = '#e6dcc6'; g.fillRect(0, 0, 1024, 323);                     // whitewash
+    for (let y = 18; y < 320; y += 34) {                                       // brush streaks
+      g.strokeStyle = 'rgba(120,100,70,.10)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, y + rr(-4, 4)); g.lineTo(1024, y + rr(-4, 4)); g.stroke();
+    }
+    blot(g, 1024, 320, ['#b8a888', '#9a8a6e'], 18, 20, 70, 0.28);
+    speck(g, 1024, 320, ['#6a5a44', '#fff8ea'], 1400, 1, 3, 0.3);
+    g.strokeStyle = '#6b4f3a'; g.lineWidth = 9; g.strokeRect(14, 14, 996, 292);   // painted border
+    let size = 150;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    do { g.font = '700 ' + size + 'px "Zilla Slab", Georgia, serif'; size -= 4; } while (g.measureText(text).width > 900 && size > 40);
+    g.fillStyle = '#2b2520'; g.fillText(text, 512, 168);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+    return t;
+  }
+
+  function makeSign(text, x, y, z, ry) {
+    const w = 2.2, h = 0.69;
+    const sign = group(PGH, x, y, z, ry);
+    add(sign, BW(w + 0.1, h + 0.1, 0.04), M({ map: fenceT, normalMap: fenceN, color: 0xb59e80 }), 0, 0, 0);
+    add(sign, new THREE.PlaneGeometry(w, h), M({ map: signTexture(text), roughness: 0.85 }), 0, 0, 0.022, { cast: false });
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {            // four nails
+      add(sign, new THREE.CylinderGeometry(0.014, 0.014, 0.03, 8), ironM, sx * (w / 2 - 0.07), sy * (h / 2 - 0.06), 0.03, { rx: Math.PI / 2, cast: false });
+    }
+    sign.visible = false;
+    return sign;
+  }
+
+  // view: 'rose' | 'troy' | null (hide both)
+  function showFenceSign(view) {
+    if (view && !signs.rose) {
+      signs.rose = makeSign('keep people in', -6.47, 0.55, 2.6, Math.PI / 2);
+      signs.troy = makeSign('nothing nobody want', -3.6, 1.0, 7.69, 0);
+    }
+    if (signs.rose) { signs.rose.visible = view === 'rose'; signs.troy.visible = view === 'troy'; }
+  }
+
   // ---------- Per frame ----------
   function update(dt, t) {
     timeU.value = prefersReducedMotion ? 0 : t;
@@ -1271,6 +1321,7 @@ function chair(p,x,z,ry,m,cush,y=.75,tilt=0){const g=group(p,x,y,z,ry);g.rotatio
     setSunFocus,
     setHouseState,
     setViewport,
+    showFenceSign,
     update,
     // Where the rag ball hangs (world position), once the house is built
     get ragBall() { return ragW; }

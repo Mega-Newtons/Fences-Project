@@ -27,6 +27,10 @@ const CAMERA_PRESETS = {
   houseActII:{ target: [-1.2, 2.4, 3.0], radius: 18,   azimuth: -0.34, elevation: 0.17 },
   house1958: { target: [0.1, 1.45, 5.3], radius: 17,   azimuth: 0.1,   elevation: 0.35 },
   house1965: { target: [0.3, 2.6, 1.8],  radius: 20,   azimuth: 0.36,  elevation: 0.2 },
+  // Card 4.2 (exact: the camera really sits there, no aspect-ratio pull-back)
+  // fov = wider lens than the usual 40 so the fence fits in the shot
+  roseView:  { target: [-3.6, 2.0, 1.5],  radius: 9.3,  azimuth: 0.924, elevation: -0.043, exact: true, fov: 60 },   // inside the yard, looking at the house
+  troyView:  { target: [-2.0, 1.6, 3.0],  radius: 9.8,  azimuth: -0.05, elevation: -0.01, exact: true, fov: 55 },   // on the street, looking in
   // Close-ups for the hotspots (house world)
   porchClose: { target: [1.2, 1.6, 1.8],   radius: 8,   azimuth: 0.35,  elevation: 0.18 },
   stepsClose: { target: [0, 0.45, 2.9],    radius: 4.1, azimuth: 0.25,  elevation: 0.32 },  // camera inside the fence
@@ -43,6 +47,12 @@ const HOTSPOTS = {
   Fence: { world: 'house', label: 'The fence',              position: [-4.2, 1.1, 7.62], camera: 'fenceClose' },
   Gate:  { world: 'house', label: "The gate, Cory's things", position: [-0.6, 1.3, 7.7],  camera: 'gateClose' },
   Tree:  { world: 'house', label: 'The tree and rag ball',  position: [-3.4, 1.4, 5.6],  camera: 'treeClose' }   // moved onto the rag ball once built
+};
+
+// Card 4.2's two views of the half-built fence: which camera and light each uses
+const FENCE_VIEWS = {
+  rose: { camera: 'roseView', look: 'act2Rose' },
+  troy: { camera: 'troyView', look: 'act2Troy' }
 };
 
 // ---------- What each timeline stop shows ----------
@@ -192,7 +202,7 @@ function ensureWorld(name) {
 // ---------- Camera rig ----------
 // `view` is where the camera wants to be (GSAP tweens it). The user can drag to turn the set a little;
 // a mouse also adds a small parallax, and the camera drifts slowly when nobody touches it.
-const view = { target: new THREE.Vector3(), radius: 20, azimuth: 0, elevation: 0.15 };
+const view = { target: new THREE.Vector3(), radius: 20, azimuth: 0, elevation: 0.15, exact: false, fov: 40 };
 const userTurn = { azimuth: 0, elevation: 0, goalAzimuth: 0, goalElevation: 0 };
 const hover = { x: 0, y: 0, goalX: 0, goalY: 0 };
 let lastTouched = performance.now();
@@ -205,6 +215,8 @@ function killCameraTweens() {
 function placeCamera(presetName) {
   const p = CAMERA_PRESETS[presetName];
   killCameraTweens();
+  view.exact = !!p.exact;
+  view.fov = p.fov || 40;
   view.target.set(...p.target);
   view.radius = p.radius;
   view.azimuth = p.azimuth;
@@ -220,17 +232,20 @@ function placeCamera(presetName) {
 function flyCamera(presetName, seconds) {
   if (presetName === 'treeClose' && twoYards.ragBall) CAMERA_PRESETS.treeClose.target = twoYards.ragBall.toArray();
   const p = CAMERA_PRESETS[presetName];
+  view.exact = !!p.exact;
   userTurn.goalAzimuth = 0;
   userTurn.goalElevation = 0;
   if (prefersReducedMotion || !window.gsap) { placeCameraInstant(p); return; }
   killCameraTweens();
   const ease = 'power2.inOut';
-  gsap.to(view, { radius: p.radius, azimuth: p.azimuth, elevation: p.elevation, duration: seconds, ease });
+  gsap.to(view, { radius: p.radius, azimuth: p.azimuth, elevation: p.elevation, fov: p.fov || 40, duration: seconds, ease });
   gsap.to(view.target, { x: p.target[0], y: p.target[1], z: p.target[2], duration: seconds, ease });
 }
 
 function placeCameraInstant(p) {
   killCameraTweens();
+  view.exact = !!p.exact;
+  view.fov = p.fov || 40;
   view.target.set(...p.target);
   view.radius = p.radius;
   view.azimuth = p.azimuth;
@@ -276,8 +291,9 @@ function positionCamera(dt, time) {
 
   // Narrow or tall stage: back the camera off so the set still fits
   const aspect = camera.aspect;
-  const fit = aspect < 1.3 ? Math.pow(1.3 / aspect, 0.5) : 1;
-  const lookY = view.target.y + (aspect < 1 ? (1 - aspect) * 4.5 : 0);
+  if (Math.abs(camera.fov - view.fov) > 0.01) { camera.fov = view.fov; camera.updateProjectionMatrix(); }
+  const fit = aspect < 1.3 && !view.exact ? Math.pow(1.3 / aspect, 0.5) : 1;
+  const lookY = view.target.y + (aspect < 1 && !view.exact ? (1 - aspect) * 4.5 : 0);
 
   const azimuth = view.azimuth + userTurn.azimuth + hover.x * 0.05 + idle * Math.sin(time * 0.09) * 0.1;
   const elevation = view.elevation + userTurn.elevation - hover.y * 0.02 + idle * Math.sin(time * 0.13) * 0.015;
@@ -319,13 +335,17 @@ function showWorld(name) {
   shownWorld = name;
 }
 
+// Card 4.2 swaps stop 4's camera and light for Rose's or Troy's view
+function stopCamera(stop) { return fenceOn && stop === 4 ? FENCE_VIEWS[fenceView].camera : STOPS[stop].camera; }
+function stopLook(stop) { return fenceOn && stop === 4 ? FENCE_VIEWS[fenceView].look : STOPS[stop].look; }
+
 function applyStopState(stop, instant) {
   const config = STOPS[stop];
   canvas.classList.remove('is-memory', 'is-faded');
   if (config.filter) canvas.classList.add(config.filter);
   if (config.world === 'prison') { prison.applyLook(); return; }
   if (config.house) twoYards.setHouseState(config.house, instant);
-  twoYards.setLook(config.look, instant ? 0 : LOOK_SECONDS);
+  twoYards.setLook(stopLook(stop), instant ? 0 : LOOK_SECONDS);
 }
 
 async function goToStop(stop) {
@@ -350,7 +370,7 @@ async function goToStop(stop) {
   // Same world: fly the camera, blend the light, build/unbuild the fence
   if (shownWorld === config.world) {
     applyStopState(stop, false);
-    flyCamera(config.camera, FLY_SECONDS);
+    flyCamera(stopCamera(stop), FLY_SECONDS);
     return;
   }
 
@@ -366,7 +386,7 @@ async function goToStop(stop) {
   showWorld(config.world);
   if (world.sunFocus) twoYards.setSunFocus(...world.sunFocus);
   applyStopState(stop, true);
-  placeCamera(config.camera);
+  placeCamera(stopCamera(stop));
 
   // First time this world is drawn, the GPU has to upload it. Do that while the screen is still dark.
   if (!world.shown) {
@@ -441,7 +461,7 @@ function goWide() {
   if (!currentStop || !STOPS[currentStop].camera) return;
   zoomedTo = null;
   hidePinLabels();
-  flyCamera(STOPS[currentStop].camera, 1.2);
+  flyCamera(stopCamera(currentStop), 1.2);   // on card 4.2 that is whichever view is active
 }
 
 wideButton.addEventListener('click', event => {
@@ -449,9 +469,70 @@ wideButton.addEventListener('click', event => {
   if (event.detail > 0) wideButton.blur();
 });
 
+// ---------- Card 4.2: Rose's view / Troy's view ----------
+let fenceOn = false;          // the current card is 4.2
+let fenceView = 'rose';       // which view is active
+let fenceUiShown = false;
+
+const toggle = document.createElement('div');
+toggle.className = 'led-board fence-toggle';
+toggle.setAttribute('role', 'group');
+toggle.setAttribute('aria-label', 'Fence view');
+toggle.innerHTML = [['rose', "ROSE'S VIEW"], ['troy', "TROY'S VIEW"]].map(([id, label], i) =>
+  '<button type="button" class="led-col led-cell fence-view" data-view="' + id + '" style="--i:' + i + '" aria-pressed="false">' +
+  '<span class="led-head">' + label + '</span></button>').join('');
+stage.append(toggle);
+toggle.addEventListener('click', event => {
+  const button = event.target.closest('.fence-view');
+  if (!button) return;
+  setFenceView(button.dataset.view);
+  if (event.detail > 0) button.blur();   // keep Space = Next
+});
+
+// Move the camera and light to the active view (only while stop 4's house is on screen)
+function applyFenceView() {
+  if (currentStop !== 4 || shownWorld !== 'house') return;
+  zoomedTo = null;
+  hidePinLabels();
+  flyCamera(stopCamera(4), FLY_SECONDS);
+  twoYards.setLook(stopLook(4), LOOK_SECONDS);
+}
+
+function setFenceView(view) {
+  if (!FENCE_VIEWS[view] || !fenceOn) return;
+  fenceView = view;
+  applyFenceView();
+}
+
+// Each frame: the toggle and the signs exist only while card 4.2 is showing stop 4's house
+function updateFenceUi() {
+  const show = fenceOn && currentStop === 4 && shownWorld === 'house' && !fading;
+  twoYards.showFenceSign(show ? fenceView : null);
+  toggle.querySelectorAll('.fence-view').forEach(button => {
+    const on = button.dataset.view === fenceView;
+    button.classList.toggle('is-active', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  if (show !== fenceUiShown) {
+    fenceUiShown = show;
+    toggle.classList.toggle('is-visible', show);
+    if (show && window.Boards) Boards.powerOn(toggle);
+  }
+}
+
+document.addEventListener('fences:fenceview', event => setFenceView(event.detail.view));
+
 document.addEventListener('fences:cardchange', event => {
   activeLink = event.detail.sceneLink;
   if (zoomedTo && zoomedTo !== activeLink) goWide();
+
+  // Arriving on 4.2 starts in Rose's view; leaving it restores stop 4's own camera and light
+  const onFenceCard = event.detail.card === '4.2';
+  if (onFenceCard !== fenceOn) {
+    fenceOn = onFenceCard;
+    if (fenceOn) fenceView = 'rose';
+    applyFenceView();
+  }
 });
 document.addEventListener('fences:navigate', () => { if (zoomedTo || cameraTurned()) goWide(); });
 document.addEventListener('fences:focus', event => focusHotspot(event.detail.hotspot));
@@ -464,7 +545,7 @@ function cameraTurned() {
 let wideShown = false;
 function updatePins() {
   for (const [id, pin] of Object.entries(pins)) {
-    let show = id === activeLink && pin.spot.world === shownWorld && !fading;
+    let show = id === activeLink && pin.spot.world === shownWorld && !fading && !fenceOn;
     if (show) {
       if (id === 'Tree' && twoYards.ragBall) pin.point.copy(twoYards.ragBall);
       else pin.point.fromArray(pin.spot.position);
@@ -483,6 +564,7 @@ function updatePins() {
       else pin.el.classList.remove('is-labeled');
     }
   }
+  updateFenceUi();
   const wantWide = !fading && !!shownWorld && (zoomedTo !== null || cameraTurned());
   if (wantWide !== wideShown) {
     wideShown = wantWide;
@@ -532,4 +614,4 @@ const startStop = Number(document.body.dataset.stop) || 1;
 goToStop(startStop).then(() => buildAheadAfter(startStop));
 
 // For checking from the console: FencesScene.timings
-window.FencesScene = { timings, showTimings, goToStop, focusHotspot, goWide };
+window.FencesScene = { timings, showTimings, goToStop, focusHotspot, goWide, setFenceView };

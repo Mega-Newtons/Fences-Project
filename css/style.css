@@ -168,9 +168,25 @@ html, body {
 .stage-wide.is-visible { opacity: 1; visibility: visible; }
 .stage-wide:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; }
 
+/* Card 4.2: ROSE'S VIEW / TROY'S VIEW (an LED board in the scene) */
+.stage .fence-toggle {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: min(380px, calc(100% - 28px));
+  margin: 0;
+  display: none;
+  z-index: 4;
+  --led-size: 1rem;
+}
+.stage .fence-toggle.is-visible { display: flex; }
+.fence-toggle .led-cell { min-height: 50px; justify-content: center; }
+.fence-toggle .led-head { flex: 1; font-size: 0.95rem; border-bottom: 0; letter-spacing: 0.1em; }
+.fence-toggle .led-cell:not(.is-active) .led-head { color: rgba(244, 241, 232, 0.7); }
+
 /* Quote callouts that link to the scene */
-.quote[data-scene] { cursor: pointer; }
-.quote[data-scene]:focus-visible { outline: 3px solid #E2B84A; outline-offset: 4px; }
+.quote[data-scene], .quote[data-view] { cursor: pointer; }
+.quote[data-scene]:focus-visible, .quote[data-view]:focus-visible { outline: 3px solid #E2B84A; outline-offset: 4px; }
 .quote-link {
   display: block;
   margin-top: 0.35rem;

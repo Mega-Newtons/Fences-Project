@@ -72,7 +72,18 @@
   }
 
   // ---------- Build one card ----------
-  function renderBlock(block, sceneLink) {
+  // Card 4.2: tapping a speaker's quote switches the fence view (Bono = Rose's view, Troy = Troy's view)
+  const FENCE_VIEW_OF_SPEAKER = { Bono: 'rose', Troy: 'troy' };
+  const FENCE_VIEW_NAME = { rose: "Rose's view", troy: "Troy's view" };
+
+  function renderBlock(block, sceneLink, hasFenceToggle) {
+    if (block.type === 'quote' && hasFenceToggle && FENCE_VIEW_OF_SPEAKER[block.speaker]) {
+      const viewId = FENCE_VIEW_OF_SPEAKER[block.speaker];
+      return '<blockquote class="quote" data-view="' + viewId + '" role="button" tabindex="0"' +
+        ' aria-label="Show ' + FENCE_VIEW_NAME[viewId] + ' in the scene">' +
+        '<span class="quote-speaker">' + escapeHtml(block.speaker) + '</span>' + formatText(block.text) +
+        '<span class="quote-link" aria-hidden="true">Show ' + FENCE_VIEW_NAME[viewId] + '</span></blockquote>';
+    }
     if (block.type === 'quote') {
       const speaker = block.speaker
         ? '<span class="quote-speaker">' + escapeHtml(block.speaker) + '</span>'
@@ -121,7 +132,7 @@
       html += '<section class="chunk" data-chunk="' + i + '">';
       if (chunk.label) html += '<h3 class="chunk-label">' + formatText(chunk.label) + '</h3>';
       chunk.blocks.forEach(function (block) {
-        html += renderBlock(block, card.sceneLink);
+        html += renderBlock(block, card.sceneLink, !!(card.note && /toggle/i.test(card.note)));
       });
       html += '</section>';
     });
@@ -148,10 +159,14 @@
       });
     }
 
-    // Quotes (callouts and full-line inline quotes) with a Scene link fly the camera to that hotspot
-    Array.prototype.forEach.call(fresh.querySelectorAll('.quote[data-scene], .quote-inline[data-scene]'), function (quoteEl) {
+    // Quotes with a Scene link fly the camera to that hotspot; on card 4.2 they switch the fence view
+    Array.prototype.forEach.call(fresh.querySelectorAll('.quote[data-scene], .quote-inline[data-scene], .quote[data-view]'), function (quoteEl) {
       function focusHotspot() {
-        document.dispatchEvent(new CustomEvent('fences:focus', { detail: { hotspot: quoteEl.dataset.scene } }));
+        if (quoteEl.dataset.view) {
+          document.dispatchEvent(new CustomEvent('fences:fenceview', { detail: { view: quoteEl.dataset.view } }));
+        } else {
+          document.dispatchEvent(new CustomEvent('fences:focus', { detail: { hotspot: quoteEl.dataset.scene } }));
+        }
       }
       quoteEl.addEventListener('click', focusHotspot);
       quoteEl.addEventListener('keydown', function (event) {

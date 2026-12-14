@@ -166,7 +166,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "Troy soon after leaving behind his home in the south turned to robberies. This life of crime culminating in him murdering a person while robbing him which resulted in him going to jail where he met his friend Bono. This was one of the first 'fences' that Troy felt."
+                  "text": "Troy soon after leaving behind his home in the south turned to robberies. This life of crime culminating in him murdering a person while robbing him which resulted in him going to jail where he met his friend Bono. This was one of the first ‘fences’ that Troy felt."
                 }
               ]
             }
@@ -192,7 +192,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "Wilson builds two conflicts based in similar circumstances where a Black man asks a white-run institution for a better opportunity and someone with authority decides whether he receives it. The first unfolds at work, where Troy challenges his boss at work, “Why did you got the white mens driving and colored lifting… give everybody a chance,”(Wilson 2-3) Pushing him to file a complaint to the commissioner. He brushes off the danger he may face in challenging segregation, saying “I ain’t worried about them firing me... cause I asked a question.”(Wilson 4) Immediately after, Troy refuses to let Cory play college football. When Rose reminds him, “Times have changed since you was playing baseball,” he fires back, “How in the hell they done changed?”(Wilson 6)"
+                  "text": "Wilson builds two conflicts based in similar circumstances where a Black man asks a white-run institution for a better opportunity and someone with authority decides whether he receives it. The first unfolds at work, where Troy challenges his boss at work, “Why did you got the white mens driving and colored lifting… give everybody a chance,” (Wilson 2-3) Pushing him to file a complaint to the commissioner. He brushes off the danger he may face in challenging segregation, saying “I ain’t worried about them firing me... cause I asked a question.” (Wilson 4) Immediately after, Troy refuses to let Cory play college football. When Rose reminds him, “Times have changed since you was playing baseball,” he fires back, “How in the hell they done changed?” (Wilson 6)"
                 }
               ]
             },
@@ -362,7 +362,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "Rose believes fences are to keep family in but Troy's materialism makes him unable to recognize the value of emotion"
+                  "text": "Rose believes fences are to keep family in but Troy’s materialism makes him unable to recognize the value of emotion"
                 }
               ]
             }
@@ -544,7 +544,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "This prompt best fits the thematic focus on characters' childhood experiences and the cycle of generational behavior. This is a direct connection to the character’s past and about their life growing up. This leads into how they are influenced by how they grew up and how it plays into their current life. This best fits the prompt because the prompt asks about the character’s relationship to the past contributing to the whole. The confrontation between Troy and Cory reveals Troy’s childhood life and we see how he projects parts of it onto Cory. During Troy and Rose's confrontation, we also see that Rose’s childhood was negatively impacted by affairs, causing her to value loyalty in relationships. While these two have the most impact and effect, Troy’s father is also very important because his behavior directly influences the main conflict of the story through Troy’s upbringing. The three characters combined have a multitude of similar experiences but how it affects them allows for the comparison to their relationships noticeable. For example, Rose recognized the negative impact that disloyalty had on her family, and sought out loyalty in her relationship with Troy. However, Troy became so impacted by his father’s casual affairs and way of living that he ended up internalizing the belief that infidelity was excusable in a relationship. These specific connections best highlight the values and the internal conflicts of these characters. Therefore, this prompt is the best fit of the thematic focus and its contribution to the play as a whole."
+                  "text": "This prompt best fits the thematic focus on characters' childhood experiences and the cycle of generational behavior. This is a direct connection to the character’s past and about their life growing up. This leads into how they are influenced by how they grew up and how it plays into their current life. This best fits the prompt because the prompt asks about the character’s relationship to the past contributing to the whole. The confrontation between Troy and Cory reveals Troy’s childhood life and we see how he projects parts of it onto Cory. During Troy and Rose’s confrontation, we also see that Rose’s childhood was negatively impacted by affairs, causing her to value loyalty in relationships. While these two have the most impact and effect, Troy’s father is also very important because his behavior directly influences the main conflict of the story through Troy’s upbringing. The three characters combined have a multitude of similar experiences but how it affects them allows for the comparison to their relationships noticeable. For example, Rose recognized the negative impact that disloyalty had on her family, and sought out loyalty in her relationship with Troy. However, Troy became so impacted by his father’s casual affairs and way of living that he ended up internalizing the belief that infidelity was excusable in a relationship. These specific connections best highlight the values and the internal conflicts of these characters. Therefore, this prompt is the best fit of the thematic focus and its contribution to the play as a whole."
                 }
               ]
             },
@@ -648,7 +648,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "The most important idea that Wilson communicates is how obstacles people face, shape the boundaries those individuals create for others. Troy fights Mr. Rand to \"give everybody a chance”(Wilson 2-3), but when Rose tells him, “Times have changed since you was playing baseball,” he fires back, “How in the hell they done changed?”(Wilson 6). Because baseball shut him out, Troy can’t or is unwilling to believe the world is different for Cory, so the exclusion he suffered gets passed down another generation."
+                  "text": "The most important idea that Wilson communicates is how obstacles people face, shape the boundaries those individuals create for others. Troy fights Mr. Rand to “give everybody a chance” (Wilson 2-3), but when Rose tells him, “Times have changed since you was playing baseball,” he fires back, “How in the hell they done changed?” (Wilson 6). Because baseball shut him out, Troy can’t or is unwilling to believe the world is different for Cory, so the exclusion he suffered gets passed down another generation."
                 }
               ]
             },
@@ -666,7 +666,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "Before reading, I thought the title was literal but after reading I see that the fence changes meaning depending on who is looking at it. To Rose, it’s a way to keep her family close, which Bono explains when he says some people build fences “to keep people in.” To Troy’s materialistic view, it’s pointless since “she ain't got nothing nobody want.” But by the end, Troy finally finishes the fence, but only after his affair has split the family and Alberta has died, and he builds it to keep Death out. The fence Rose wanted for togetherness is finished when the family has been split. But the title is also plural, I believe it’s to symbolize the barriers that Troy faces. He ran into fences all his life, like baseball’s color line and the rule keeping Black men from driving trucks, and then he built one around Cory by blocking football. The title points to every barrier in the play, not just the one in the yard."
+                  "text": "Before reading, I thought the title was literal but after reading I see that the fence changes meaning depending on who is looking at it. To Rose, it’s a way to keep her family close, which Bono explains when he says some people build fences “to keep people in.” To Troy’s materialistic view, it’s pointless since “she ain’t got nothing nobody want.” But by the end, Troy finally finishes the fence, but only after his affair has split the family and Alberta has died, and he builds it to keep Death out. The fence Rose wanted for togetherness is finished when the family has been split. But the title is also plural, I believe it’s to symbolize the barriers that Troy faces. He ran into fences all his life, like baseball’s color line and the rule keeping Black men from driving trucks, and then he built one around Cory by blocking football. The title points to every barrier in the play, not just the one in the yard."
                 }
               ]
             }

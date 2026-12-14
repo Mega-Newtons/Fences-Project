@@ -41,5 +41,10 @@ window.Led = (function () {
       '<span class="led-lit">' + lit + '</span></span>';
   }
 
-  return { render: render, escapeHtml: escapeHtml };
+  // Only the unlit segments: an empty slot on a board
+  function ghost(width) {
+    return '<span class="led" aria-hidden="true"><span class="led-ghost">' + '8'.repeat(width || 1) + '</span></span>';
+  }
+
+  return { render: render, ghost: ghost, escapeHtml: escapeHtml };
 })();

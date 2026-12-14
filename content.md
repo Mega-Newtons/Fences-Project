@@ -241,13 +241,13 @@ Troy’s perspective and experiences most complicate the play’s central confli
 #### Kaustubh · Q3
 Before reading the play the title Fences, I did not have an understanding or feeling about what the symbol meant. However while reading it, I understood that it was a barrier to keep unwanted people out. But when Troy and Rose confront each other after the affair, the symbol of the fence then transforms into the idea that it is a cage to keep people in rather than push people out. This development was made throughout the play as we see the relationship between multiple characters and their backgrounds being revealed. When we see the history of Troy and Rose we see how they view the fence to be and what they wanted from each other and life. This compare and contrast idea allows for the definition of the fence to change based on the situation and what is required of it.
 
-#### [NEEDS TEXT: third member's name] · Q1
+#### Neel · Q1
 The most important idea that Wilson communicates is how obstacles people face, shape the boundaries those individuals create for others. Troy fights Mr. Rand to "give everybody a chance”(Wilson 2-3), but when Rose tells him, “Times have changed since you was playing baseball,” he fires back, “How in the hell they done changed?”(Wilson 6). Because baseball shut him out, Troy can’t or is unwilling to believe the world is different for Cory, so the exclusion he suffered gets passed down another generation.
 
-#### [NEEDS TEXT: third member's name] · Q2
+#### Neel · Q2
 Troy’s perspective most complicates the play’s central conflicts. On the surface he looks like a hypocrite: he demanded that Mr. Rand give Black men a chance to drive, then refused to give Cory a chance to play football. But his choices come from experience. Work showed him that pushing the system can lead to change, while baseball showed him that some doors stay shut no matter how talented you are. Troy’s perspective mirrors the civil rights debate between integrationists who worked within the system, and Black nationalists, who distrusted it. Troy challenges a simple reading of the play because he isn’t just a bad father; he’s a man shaped by where the world let him in and where it shut him out.
 
-#### [NEEDS TEXT: third member's name] · Q3
+#### Neel · Q3
 Before reading, I thought the title was literal but after reading I see that the fence changes meaning depending on who is looking at it. To Rose, it’s a way to keep her family close, which Bono explains when he says some people build fences “to keep people in.” To Troy’s materialistic view, it’s pointless since “she ain't got nothing nobody want.” But by the end, Troy finally finishes the fence, but only after his affair has split the family and Alberta has died, and he builds it to keep Death out. The fence Rose wanted for togetherness is finished when the family has been split. But the title is also plural, I believe it’s to symbolize the barriers that Troy faces. He ran into fences all his life, like baseball’s color line and the rule keeping Black men from driving trucks, and then he built one around Cory by blocking football. The title points to every barrier in the play, not just the one in the yard.
 
 ### 6.3 · Closing

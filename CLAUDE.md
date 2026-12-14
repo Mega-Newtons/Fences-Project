@@ -92,10 +92,12 @@ main.js ↔ scene.js events: `fences:stopchange`, `fences:cardchange` {sceneLink
 
 **Fence toggle (card 4.2):** two buttons. "Rose's view" = camera inside the yard looking at the house, warm light. "Troy's view" = camera on the street outside the fence, cool light. Each view shows its quote on a small sign nailed to a fence board.
 
-**Scoreboards:** same LED look as the timeline (reuse the `.led-*` classes and `Led.render()`). Cells light up (short power-on flicker) when opened; no flip tiles.
-1. FRQ (card 6.1): columns A–E. Click = tile flips, prompt shows in the text panel. C is lit as our choice and also opens our paragraph.
-2. Reflections (card 6.2): a line score. Rows = 3 members, columns = Q1 Q2 Q3. Click a cell = that answer in the text panel, with name + question on top. Click a name = all 3 of that person's answers.
-3. Contents (button): "out-of-town scores" style. Rows = Part 1–4, FRQ, Reflections, each showing its stop(s). Click = jump there.
+**Scoreboards:** same LED look as the timeline (`js/boards.js`, reusing `.led-*` classes and `Led.render()`). A short power-on flicker runs when a board first appears. No flip tiles. On cards 6.1 and 6.2 the board sits above the text (pinned while the text scrolls) and Next/Back step through its cells.
+1. FRQ (card 6.1): header PROMPT, cells A–E in 7-segment letters. C (our choice) is always full brightness with an amber outline; the others are dim. Tap a cell = its prompt shows; C also shows Our Paragraph under it.
+2. Reflections (card 6.2): rows GAURI, KAUSTUBH, NEEL; columns WILSON'S MESSAGE, CHARACTER, THE TITLE; each cell shows its question number. Opened cell = full, already-read = dimmer, unread = dimmest. First step shows the three questions. Tap a cell = that answer, with name + question on top; tap a name = all 3 of that member's answers.
+3. Contents (top-left button): overlay board, rows PART 1–4, FRQ, REFLECTIONS, each showing the stops where it appears (computed from the card tags). Each stop number jumps to the first card of that part at that stop. Esc, CLOSE or tapping outside closes it.
+
+Inline quotes: in a card with a Scene link, a full-line quote (5+ words) inside a paragraph is tappable like a callout; shorter ones ("like") stay plain.
 
 **Ending:** after 6.3, camera pulls back slowly across all six scenes.
 
@@ -114,7 +116,7 @@ main.js ↔ scene.js events: `fences:stopchange`, `fences:cardchange` {sceneLink
 3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets. **(done)**
 4. All six stops + fence states.
 5. Hotspots + quote-to-camera links. **(done)**
-6. Scoreboards.
+6. Scoreboards. **(done)**
 7. Fence toggle.
 8. Loading screen, fallback, polish.
 

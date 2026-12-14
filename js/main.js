@@ -1,7 +1,7 @@
 // Fences · main.js
 // Step 1: cards from content.js, chunk-by-chunk navigation, Next/Back.
 // Step 2: baseball timeline (one ball per stop).
-// Later steps add: scoreboards (here), scene hooks (scene.js).
+// Step 5: scene links on quotes. Step 6: scoreboards (js/boards.js) and the Contents button.
 
 (function () {
   'use strict';
@@ -36,7 +36,8 @@
 
   // ---------- State ----------
   let cardIndex = 0;   // which card
-  let chunkIndex = 0;  // which chunk inside that card
+  let chunkIndex = 0;  // which chunk inside that card (or which step, on a scoreboard card)
+  let board = null;    // scoreboard controller for the current card, if it has one
 
   // ---------- DOM ----------
   const els = {
@@ -47,6 +48,7 @@
     stageScene: document.getElementById('stageScene'),
     hint: document.getElementById('hint'),
     timeline: document.getElementById('timeline'),
+    contentsBtn: document.getElementById('btnContents'),
     back: document.getElementById('btnBack'),
     next: document.getElementById('btnNext')
   };
@@ -91,7 +93,18 @@
       });
       return '<ul>' + items.join('') + '</ul>';
     }
-    return '<p>' + formatText(block.text) + '</p>';
+    const html = formatText(block.text);
+    return '<p>' + (sceneLink ? linkInlineQuotes(html, sceneLink) : html) + '</p>';
+  }
+
+  // In a card with a Scene link, a play quote that is a full line (5+ words) becomes tappable too.
+  // One- or two-word quotes ("like") stay plain text.
+  function linkInlineQuotes(html, sceneLink) {
+    return html.replace(/\u201C([^\u201D<>]+)\u201D/g, function (match, inner) {
+      if (inner.trim().split(/\s+/).length < 5) return match;
+      return '<span class="quote-inline" data-scene="' + escapeHtml(sceneLink) + '" role="button" tabindex="0"' +
+        ' aria-label="Show the ' + escapeHtml(sceneLink.toLowerCase()) + ' in the scene">' + match + '</span>';
+    });
   }
 
   function renderCard(entry) {
@@ -99,6 +112,10 @@
     let html = '';
 
     if (card.tag) html += '<p class="card-tag">' + formatText(card.tag) + '</p>';
+
+    // Cards 6.1 and 6.2 have a scoreboard above their text (js/boards.js)
+    board = window.Boards.forCard(card);
+    if (board) html += board.html;
 
     card.chunks.forEach(function (chunk, i) {
       html += '<section class="chunk" data-chunk="' + i + '">';
@@ -111,7 +128,7 @@
 
     // Replace the element so the entrance animation replays
     const fresh = els.card.cloneNode(false);
-    fresh.className = 'card' + (card.id === '1.1' ? ' is-title' : '');
+    fresh.className = 'card' + (card.id === '1.1' ? ' is-title' : '') + (board ? ' has-board' : '');
     fresh.innerHTML = html;
     els.card.replaceWith(fresh);
     els.card = fresh;
@@ -119,12 +136,20 @@
     // Click any chunk = make it active
     Array.prototype.forEach.call(fresh.querySelectorAll('.chunk'), function (chunkEl) {
       chunkEl.addEventListener('click', function () {
+        if (board) return;   // on a scoreboard card the board decides what is shown
         setActiveChunk(Number(chunkEl.dataset.chunk), true);
       });
     });
 
-    // Quote callouts with a Scene link fly the camera to that hotspot
-    Array.prototype.forEach.call(fresh.querySelectorAll('.quote[data-scene]'), function (quoteEl) {
+    if (board) {
+      board.attach(fresh, {
+        select: function (step) { hideHint(); setActiveChunk(step, true); },
+        selectPerson: function (name) { hideHint(); setActiveChunk(board.lastStepOfPerson(name), true, name); }
+      });
+    }
+
+    // Quotes (callouts and full-line inline quotes) with a Scene link fly the camera to that hotspot
+    Array.prototype.forEach.call(fresh.querySelectorAll('.quote[data-scene], .quote-inline[data-scene]'), function (quoteEl) {
       function focusHotspot() {
         document.dispatchEvent(new CustomEvent('fences:focus', { detail: { hotspot: quoteEl.dataset.scene } }));
       }
@@ -149,8 +174,15 @@
   }
 
   // ---------- Active chunk ----------
-  function setActiveChunk(index, scrollIntoView) {
+  // On a scoreboard card, "chunk index" means step number (see boards.js); person = a tapped name (all 3 answers)
+  function setActiveChunk(index, scrollIntoView, person) {
     chunkIndex = index;
+    if (board) {
+      board.apply(els.card, index, person || null);
+      if (scrollIntoView) els.scroll.scrollTop = 0;
+      updateButtons();
+      return;
+    }
     const chunkEls = els.card.querySelectorAll('.chunk');
     Array.prototype.forEach.call(chunkEls, function (el, i) {
       el.classList.toggle('is-active', i === index);
@@ -170,7 +202,7 @@
     renderCard(entry);
     els.scroll.scrollTop = 0;
 
-    const lastChunk = entry.card.chunks.length - 1;
+    const lastChunk = stepCount(entry.card) - 1;
     const wanted = startChunk === 'last' ? lastChunk : (startChunk || 0);
     setActiveChunk(Math.min(wanted, lastChunk), wanted > 0);
 
@@ -237,7 +269,8 @@
     TIMELINE.forEach(function (stop, i) {
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'led-col stop-cell';
+      cell.className = 'led-col led-cell stop-cell';
+      cell.style.setProperty('--i', i);
       cell.setAttribute('aria-label', 'Stop ' + (i + 1) + ': ' + content.stops[i].title + ', ' + stop.year);
       cell.innerHTML =
         '<span class="led-head">' + Led.escapeHtml(stop.name) + '</span>' +
@@ -259,6 +292,7 @@
     board.appendChild(readoutColumn('part', 'PART', 'is-part'));
 
     els.timeline.appendChild(board);
+    Boards.powerOn(board);
   }
 
   // Part number from the card's rubric tag ("Part 3 · Dramatic Choice #2" -> 3). Dash if none.
@@ -280,10 +314,12 @@
   }
 
   // ---------- Next / Back ----------
+  function stepCount(card) { return board ? board.steps.length : card.chunks.length; }
+
   function next() {
     hideHint();
     announceNavigate();
-    const chunkCount = cards[cardIndex].card.chunks.length;
+    const chunkCount = stepCount(cards[cardIndex].card);
     if (chunkIndex < chunkCount - 1) setActiveChunk(chunkIndex + 1, true);
     else if (cardIndex < cards.length - 1) goToCard(cardIndex + 1, 0);
   }
@@ -296,7 +332,7 @@
   }
 
   function updateButtons() {
-    const chunkCount = cards[cardIndex].card.chunks.length;
+    const chunkCount = stepCount(cards[cardIndex].card);
     els.back.disabled = cardIndex === 0 && chunkIndex === 0;
     els.next.disabled = cardIndex === cards.length - 1 && chunkIndex === chunkCount - 1;
   }
@@ -305,12 +341,24 @@
     els.hint.classList.add('is-hidden');
   }
 
+  // ---------- Contents button ----------
+  const contents = Boards.createContents(cards, content.contents, function (targetCard) {
+    hideHint();
+    announceNavigate();
+    goToCard(targetCard, 0);
+  });
+  els.contentsBtn.addEventListener('click', function (event) {
+    contents.open();
+    if (event.detail > 0) els.contentsBtn.blur();
+  });
+
   // ---------- Input ----------
   els.next.addEventListener('click', next);
   els.back.addEventListener('click', back);
 
   document.addEventListener('keydown', function (event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (contents.isOpen()) return;   // the Contents board has the keyboard (Esc closes it)
     const onButton = !!(event.target.closest && event.target.closest('button, [role="button"]'));
 
     if (event.key === 'ArrowRight') {

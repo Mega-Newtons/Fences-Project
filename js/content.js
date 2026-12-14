@@ -644,7 +644,7 @@ window.FENCES_CONTENT = {
               ]
             },
             {
-              "label": "[NEEDS TEXT: third member's name] · Q1",
+              "label": "Neel · Q1",
               "blocks": [
                 {
                   "type": "p",
@@ -653,7 +653,7 @@ window.FENCES_CONTENT = {
               ]
             },
             {
-              "label": "[NEEDS TEXT: third member's name] · Q2",
+              "label": "Neel · Q2",
               "blocks": [
                 {
                   "type": "p",
@@ -662,7 +662,7 @@ window.FENCES_CONTENT = {
               ]
             },
             {
-              "label": "[NEEDS TEXT: third member's name] · Q3",
+              "label": "Neel · Q3",
               "blocks": [
                 {
                   "type": "p",

@@ -17,7 +17,8 @@ Scene: father's farm
 ### 1.1 · Title
 **Fences**
 Childhood Experiences and the Cycle of Generational Behavior
-[NEEDS TEXT: group member names · class · date]
+Kaustubh, Neel, Gauri
+7th Period AP Lit · December 14, 2026
 
 ### 1.2 · Our Question
 Tag: Part 1 · Introduction
@@ -65,7 +66,7 @@ Scene: prison
 ### 2.1 · Context
 Tag: Troy's Past
 
-[NEEDS TEXT: 2–3 sentences. What happens to Troy between leaving home and 1957, where he learns baseball and meets Bono, and how the prison is the first literal "fence" in his life.]
+Troy soon after leaving behind his home in the south turned to robberies. This life of crime culminating in him murdering a person while robbing him which resulted in him going to jail where he met his friend Bono. This was one of the first 'fences' that Troy felt.
 
 ---
 
@@ -178,7 +179,7 @@ Before the fence is built and when Rose and Troy’s relationship is intact, Ros
 Bono: “Yeah, Rose told Lucille you had finally built your fence…so I figured we’d call it even.”
 
 #### Our Visual Choice
-[NEEDS TEXT: 1–2 sentences explaining why the fence is finished in this scene with Cory on the outside of it.]
+Once the fence was finally finished, the family was already divided, this time without Cory.
 
 ### 5.2 · A Symbol Without One Meaning
 Tag: Part 4 · Complexity

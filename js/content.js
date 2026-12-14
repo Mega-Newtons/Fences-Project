@@ -19,7 +19,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "**Fences**\nChildhood Experiences and the Cycle of Generational Behavior\n[NEEDS TEXT: group member names · class · date]"
+                  "text": "**Fences**\nChildhood Experiences and the Cycle of Generational Behavior\nKaustubh, Neel, Gauri\n7th Period AP Lit · December 14, 2026"
                 }
               ]
             }
@@ -166,7 +166,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "[NEEDS TEXT: 2–3 sentences. What happens to Troy between leaving home and 1957, where he learns baseball and meets Bono, and how the prison is the first literal \"fence\" in his life.]"
+                  "text": "Troy soon after leaving behind his home in the south turned to robberies. This life of crime culminating in him murdering a person while robbing him which resulted in him going to jail where he met his friend Bono. This was one of the first 'fences' that Troy felt."
                 }
               ]
             }
@@ -472,7 +472,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "[NEEDS TEXT: 1–2 sentences explaining why the fence is finished in this scene with Cory on the outside of it.]"
+                  "text": "Once the fence was finally finished, the family was already divided, this time without Cory."
                 }
               ]
             }

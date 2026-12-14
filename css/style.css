@@ -9,7 +9,7 @@
   --paper: #F7F2E6;
   --paper-edge: #D9CFB8;
   --marker: rgba(226, 184, 74, 0.55);
-  --timeline-h: 104px;
+  --timeline-h: 96px;
   --font-head: "Zilla Slab", Georgia, serif;
   --font-body: "Source Serif 4", Georgia, serif;
   --font-board: "Oswald", Impact, sans-serif;
@@ -65,95 +65,129 @@ html, body {
   opacity: 0.7;
 }
 
-/* ---------- Timeline ---------- */
-.timeline {
-  position: relative;
-  background: #3A2D24;
-  border-top: 3px solid var(--wood);
-  display: flex;
-  align-items: center;
-  padding: 0 1rem;
+/* ---------- LED scoreboard primitives ----------
+   Shared by the timeline, FRQ, Reflections and Contents boards.
+   Black board, amber 7-segment digits (DSEG7), white block-letter labels. */
+:root {
+  --led-bg: #0A0A09;
+  --led-amber: #FFB000;
+  --led-ghost: rgba(255, 176, 0, 0.1);
+  --led-white: #F4F1E8;
+  --led-line: #34302A;
+  --led-divider: #6A6256;
 }
-.timeline-track {
-  position: relative;
+
+.led-board {
   display: flex;
+  align-items: stretch;
   width: 100%;
-  max-width: 1100px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-.timeline-track li { flex: 1; display: flex; justify-content: center; position: relative; z-index: 1; }
-
-/* Line behind the balls: runs from the first ball's center to the last ball's center */
-.timeline-line, .timeline-fill {
-  position: absolute;
-  top: calc(var(--ball) / 2 - 2px);
-  left: calc(100% / 12);
-  height: 4px;
-  border-radius: 2px;
-  z-index: 0;
-}
-.timeline-line { right: calc(100% / 12); background: rgba(237, 230, 214, 0.22); }
-.timeline-fill {
-  background: var(--brick);
-  width: 0;
-  max-width: calc(100% - 100% / 6);
-  transition: width 0.6s ease;
+  background: var(--led-bg);
+  border: 1px solid var(--led-line);
+  border-radius: 4px;
+  color: var(--led-white);
 }
 
-.timeline { --ball: 46px; }
-
-.stop-btn {
+/* One column: a white label on top, an LED value underneath */
+.led-col {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  max-width: 150px;
-  padding: 0;
-  background: none;
   border: 0;
-  cursor: pointer;
-  color: var(--whitewash);
-  opacity: 0.65;
-  transition: opacity 0.3s ease;
+  border-left: 1px solid var(--led-line);
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
 }
-.stop-btn:hover { opacity: 1; }
-.stop-btn.is-past { opacity: 0.9; }
-.stop-btn.is-active { opacity: 1; }
-.stop-btn:focus-visible { outline: 3px solid #E2B84A; outline-offset: 3px; border-radius: 6px; }
+.led-col:first-child { border-left: 0; }
 
-.ball {
-  width: var(--ball);
-  height: var(--ball);
-  display: block;
-  border-radius: 50%;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.ball svg { display: block; width: 100%; height: 100%; }
-.stop-btn:hover .ball { transform: scale(1.06); }
-.stop-btn.is-active .ball {
-  transform: scale(1.14);
-  box-shadow: 0 0 0 3px #E2B84A, 0 0 18px 6px rgba(226, 184, 74, 0.6);
-}
-
-.stop-label {
-  font-family: var(--font-head);
+.led-head {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.35rem;
+  border-bottom: 1px solid var(--led-line);
+  font-family: var(--font-board);
   font-weight: 600;
   font-size: 0.82rem;
-  line-height: 1.1;
+  line-height: 1.05;
+  letter-spacing: 0.12em;
   text-align: center;
+  text-transform: uppercase;
+  color: var(--led-white);
 }
-.stop-year {
-  font-style: italic;
-  font-size: 0.75rem;
-  line-height: 1;
-  opacity: 0.8;
+.led-value {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.4rem;
+}
+.led-label {            /* white block letters in a value slot, e.g. the TROY row label */
+  font-family: var(--font-board);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
+/* Divider that splits the readouts off, like RUNS / HITS / ERR */
+.led-divider { border-left: 4px double var(--led-divider); }
+
+/* LED text: faint unlit segments (the "8"s) with the lit characters on top */
+.led {
+  display: inline-grid;
+  font-family: "DSEG7 Classic", monospace;
+  font-size: var(--led-size, 2rem);
+  line-height: 1;
+  white-space: pre;
+  letter-spacing: 0.03em;
+}
+.led > * { grid-area: 1 / 1; }
+.led-ghost { color: var(--led-ghost); }
+.led-lit {
+  justify-self: start;
+  color: var(--led-amber);
+  opacity: var(--lit, 1);
+  text-shadow: 0 0 0.3em rgba(255, 176, 0, calc(0.6 * var(--glow, 1)));
+  transition: opacity 0.3s ease;
+}
+.led.is-end .led-lit { justify-self: end; }
+.led-small { font-size: 0.55em; }   /* lowercase "s": a smaller glyph, so 1930s never reads as 19305 */
+
+/* ---------- Timeline (an LED scoreboard) ---------- */
+.timeline {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: #1B1713;
+  border-top: 3px solid var(--wood);
+}
+.timeline .led-board { height: 100%; --led-size: clamp(1.15rem, 2.3vw, 2rem); }
+
+.stop-cell { cursor: pointer; min-height: 48px; --lit: 0.4; --glow: 0; }
+.stop-cell .led-head { color: rgba(244, 241, 232, 0.62); }
+.stop-cell.is-past { --lit: 0.62; }
+.stop-cell.is-past .led-head { color: rgba(244, 241, 232, 0.82); }
+.stop-cell.is-active { --lit: 1; --glow: 1; box-shadow: inset 0 0 0 1px var(--led-amber), inset 0 0 16px rgba(255, 176, 0, 0.2); }
+.stop-cell.is-active .led-head { color: var(--led-white); }
+.stop-cell:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+@media (hover: hover) {
+  .stop-cell:hover .led-head { color: var(--led-white); }
+  .stop-cell:not(.is-active):hover { --lit: 0.85; }
+}
+
+.timeline .led-rowlabel { flex: 0 0 5.6rem; }
+.timeline .led-readout { flex: 0 0 4.2rem; }
+.timeline .led-readout .led { --led-size: clamp(1.15rem, 2.3vw, 2rem); }
+
 @media (prefers-reduced-motion: reduce) {
-  .timeline-fill, .stop-btn, .ball { transition: none; }
+  .led-lit { transition: none; }
 }
 
 /* ---------- Text panel ---------- */
@@ -241,8 +275,10 @@ html, body {
   opacity: 1;
   border-left-color: var(--wood);
 }
-.chunk:hover { opacity: 0.85; }
-.chunk.is-active:hover { opacity: 1; }
+@media (hover: hover) {
+  .chunk:hover { opacity: 0.85; }
+  .chunk.is-active:hover { opacity: 1; }
+}
 
 .chunk-label {
   margin: 0 0 0.3rem;
@@ -336,6 +372,7 @@ mark.is-drawn { background-size: 100% 100%; }
   background: var(--paper);
 }
 .nav-btn {
+  touch-action: manipulation;
   flex: 1;
   min-height: 58px;
   border: 3px solid var(--wood);
@@ -349,9 +386,11 @@ mark.is-drawn { background-size: 100% 100%; }
 }
 .nav-back { background: transparent; color: var(--wood); }
 .nav-next { flex: 2; background: var(--brick); border-color: var(--brick); color: var(--whitewash); }
-.nav-btn:hover:not(:disabled) { transform: translateY(-1px); }
-.nav-back:hover:not(:disabled) { background: rgba(107, 79, 58, 0.1); }
-.nav-next:hover:not(:disabled) { background: #843227; }
+@media (hover: hover) {
+  .nav-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .nav-back:hover:not(:disabled) { background: rgba(107, 79, 58, 0.1); }
+  .nav-next:hover:not(:disabled) { background: #843227; }
+}
 .nav-btn:active:not(:disabled) { transform: translateY(1px); }
 .nav-btn:focus-visible { outline: 3px solid #E2B84A; outline-offset: 2px; }
 .nav-btn:disabled { opacity: 0.35; cursor: default; }
@@ -360,13 +399,16 @@ mark.is-drawn { background-size: 100% 100%; }
 @media (max-width: 900px) {
   .app {
     grid-template-columns: 1fr;
-    grid-template-rows: 40vh minmax(0, 1fr) 92px;
+    grid-template-rows: 40vh minmax(0, 1fr) 84px;
   }
   .stage    { grid-column: 1; grid-row: 1; }
   .panel    { grid-column: 1; grid-row: 2; box-shadow: none; }
-  .timeline { grid-column: 1; grid-row: 3; --ball: 36px; padding: 0 0.3rem; }
-  .stop-label { font-size: 0.68rem; }
-  .stop-year { font-size: 0.65rem; }
+  .timeline { grid-column: 1; grid-row: 3; padding: 0.3rem 0.3rem; }
+  .timeline .led-rowlabel, .timeline .led-readout.is-part, .timeline .led-readout.is-of { display: none; }
+  .timeline .led-readout { flex-basis: 3.4rem; }
+  .timeline .led-board, .timeline .led-readout .led { --led-size: 0.85rem; }
+  .led-value { padding: 0.2rem 0.1rem; }
+  .led-head { font-size: 0.62rem; letter-spacing: 0.06em; padding: 0.2rem 0.15rem; min-height: 36px; }
 
   .panel-head, .hint { padding-left: 1.2rem; padding-right: 1.2rem; }
   .panel-scroll { padding: 1.2rem 1.2rem 1.5rem; }

@@ -17,14 +17,14 @@
   });
 
   // ---------- Timeline data ----------
-  // One entry per stop, same order as content.md. Label + year show under each ball.
+  // One entry per stop, same order as content.md. Name = white header, year = amber LED digits.
   const TIMELINE = [
-    { label: "Where Troy's From", year: '1918' },
-    { label: 'Prison',            year: '1930s' },
-    { label: 'Act I',             year: '1957' },
-    { label: 'Act II',            year: '1957' },
-    { label: 'Cory Leaves',       year: '1958' },
-    { label: "Troy's Death",      year: '1965' }
+    { name: 'FARM',          year: '1918'  },
+    { name: 'PRISON',        year: '1930s' },
+    { name: 'ACT I',         year: '1957'  },
+    { name: 'ACT II',        year: '1957'  },
+    { name: 'CORY LEAVES',   year: '1958'  },
+    { name: "TROY'S DEATH",  year: '1965'  }
   ];
 
   // Index in `cards` of the first card of each stop (for timeline clicks)
@@ -43,7 +43,6 @@
     card: document.getElementById('card'),
     scroll: document.getElementById('panelScroll'),
     stop: document.getElementById('panelStop'),
-    count: document.getElementById('panelCount'),
     stageStop: document.getElementById('stageStop'),
     stageScene: document.getElementById('stageScene'),
     hint: document.getElementById('hint'),
@@ -156,75 +155,83 @@
     const wanted = startChunk === 'last' ? lastChunk : (startChunk || 0);
     setActiveChunk(Math.min(wanted, lastChunk), wanted > 0);
 
-    updateTimeline(entry.stop.number - 1);
+    updateTimeline(entry.stop.number - 1, entry);
 
     // Header + stage placeholder
     els.stop.textContent = 'Stop ' + entry.stop.number + ' · ' + entry.stop.title;
-    els.count.textContent = 'Card ' + (cardIndex + 1) + ' of ' + cards.length;
     els.stageStop.textContent = 'Stop ' + entry.stop.number + ' · ' + entry.stop.title;
     els.stageScene.textContent = '[3D scene: ' + entry.stop.scene + ']';
   }
 
 
-  // ---------- Timeline ----------
-  // Baseball with red stitching, drawn as inline SVG (no image files).
-  const BALL_SVG =
-    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
-    '<circle cx="24" cy="24" r="22.5" fill="#F4EEDD" stroke="#B9AE96" stroke-width="1.5"/>' +
-    '<path d="M13 7 Q23 24 13 41" fill="none" stroke="#9C3B2E" stroke-width="1.4"/>' +
-    '<path d="M13 7 Q23 24 13 41" fill="none" stroke="#9C3B2E" stroke-width="6" stroke-dasharray="1.5 3.6"/>' +
-    '<path d="M35 7 Q25 24 35 41" fill="none" stroke="#9C3B2E" stroke-width="1.4"/>' +
-    '<path d="M35 7 Q25 24 35 41" fill="none" stroke="#9C3B2E" stroke-width="6" stroke-dasharray="1.5 3.6"/>' +
-    '</svg>';
+  // ---------- Timeline (LED scoreboard) ----------
+  // [TROY row label] [6 stop cells: name over year] || CARD | OF | PART
+  let stopCells = [];
+  const readouts = {};
 
-  let stopButtons = [];
-  let timelineFill = null;
+  function readoutColumn(key, title, extraClass) {
+    const col = document.createElement('div');
+    col.className = 'led-col led-readout ' + (extraClass || '');
+    col.innerHTML = '<span class="led-head">' + title + '</span><span class="led-value"></span>';
+    readouts[key] = col.querySelector('.led-value');
+    return col;
+  }
 
   function buildTimeline() {
-    const track = document.createElement('ol');
-    track.className = 'timeline-track';
+    const board = document.createElement('div');
+    board.className = 'led-board';
+    board.setAttribute('role', 'group');
+    board.setAttribute('aria-label', 'Timeline. Choose a stop.');
 
-    const line = document.createElement('span');
-    line.className = 'timeline-line';
-    timelineFill = document.createElement('span');
-    timelineFill.className = 'timeline-fill';
-    track.appendChild(line);
-    track.appendChild(timelineFill);
+    // Row label
+    const rowLabel = document.createElement('div');
+    rowLabel.className = 'led-col led-rowlabel';
+    rowLabel.innerHTML = '<span class="led-head"></span><span class="led-value"><span class="led-label">TROY</span></span>';
+    board.appendChild(rowLabel);
 
+    // One tappable cell per stop
     TIMELINE.forEach(function (stop, i) {
-      const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'stop-btn';
-      button.setAttribute('aria-label', 'Stop ' + (i + 1) + ': ' + stop.label + ', ' + stop.year);
-      button.innerHTML =
-        '<span class="ball">' + BALL_SVG + '</span>' +
-        '<span class="stop-label">' + escapeHtml(stop.label) + '</span>' +
-        '<span class="stop-year">' + escapeHtml(stop.year) + '</span>';
-      button.addEventListener('click', function (event) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'led-col stop-cell';
+      cell.setAttribute('aria-label', 'Stop ' + (i + 1) + ': ' + content.stops[i].title + ', ' + stop.year);
+      cell.innerHTML =
+        '<span class="led-head">' + Led.escapeHtml(stop.name) + '</span>' +
+        '<span class="led-value">' + Led.render(stop.year) + '</span>';
+      cell.addEventListener('click', function (event) {
         hideHint();
         goToCard(firstCardOfStop[i], 0);
         // After a mouse click, drop focus so Space still means "Next"
-        if (event.detail > 0) button.blur();
+        if (event.detail > 0) cell.blur();
       });
-      item.appendChild(button);
-      track.appendChild(item);
-      stopButtons.push(button);
+      board.appendChild(cell);
+      stopCells.push(cell);
     });
 
-    els.timeline.appendChild(track);
+    // Readouts, split off by a divider
+    board.appendChild(readoutColumn('card', 'CARD', 'led-divider'));
+    board.appendChild(readoutColumn('of', 'OF', 'is-of'));
+    board.appendChild(readoutColumn('part', 'PART', 'is-part'));
+
+    els.timeline.appendChild(board);
   }
 
-  function updateTimeline(stopIndex) {
-    stopButtons.forEach(function (button, i) {
-      button.classList.toggle('is-active', i === stopIndex);
-      button.classList.toggle('is-past', i < stopIndex);
-      if (i === stopIndex) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
+  // Part number from the card's rubric tag ("Part 3 · Dramatic Choice #2" -> 3). Dash if none.
+  function partOf(card) {
+    const match = card.tag && card.tag.match(/^Part (\d+)/);
+    return match ? match[1] : '-';
+  }
+
+  function updateTimeline(stopIndex, entry) {
+    stopCells.forEach(function (cell, i) {
+      cell.classList.toggle('is-active', i === stopIndex);
+      cell.classList.toggle('is-past', i < stopIndex);
+      if (i === stopIndex) cell.setAttribute('aria-current', 'step');
+      else cell.removeAttribute('aria-current');
     });
-    // Line fills from the first ball to the active ball
-    const share = stopIndex / (TIMELINE.length - 1);
-    timelineFill.style.width = 'calc((100% - 100% / 6) * ' + share + ')';
+    readouts.card.innerHTML = Led.render(String(cardIndex + 1), { width: 2, end: true });
+    readouts.of.innerHTML = Led.render(String(cards.length), { width: 2, end: true });
+    readouts.part.innerHTML = Led.render(partOf(entry.card), { width: 1, end: true });
   }
 
   // ---------- Next / Back ----------

@@ -8,6 +8,8 @@ You help me code it. All text lives in `content.md`. Use it word for word. Never
 - Plain HTML, CSS, JS. No frameworks, no build step (the only script is `tools/build-content.js`, which turns `content.md` into `js/content.js`).
 - three.js r170 for 3D, GSAP for camera moves and transitions.
 - **All 3D geometry is built in code** (procedural meshes + canvas-drawn textures). There are no `.glb` files, no GLTFLoader, no Draco/meshopt, no texture files.
+- Teacher's device: Surface laptop, touchscreen, high-DPI, probably Edge. Taps must work everywhere, nothing may depend on hover (hover styles only inside `@media (hover: hover)`), 3D pixel ratio capped at 1.5, test in Edge (Chromium).
+- Hosting: GitHub Pages (set up after step 3). Use relative paths only.
 - Everything is self-hosted. No CDN links anywhere: `vendor/` (three, GSAP) and `fonts/` (woff2). School networks may block CDNs.
 - Must run smoothly on a school laptop + projector (and a Chromebook).
 - Run with a local server (VS Code Live Server or `npx serve`), not by double-clicking index.html.
@@ -17,6 +19,7 @@ You help me code it. All text lives in `content.md`. Use it word for word. Never
 index.html
 css/style.css
 js/main.js            navigation, cards, timeline, scoreboards
+js/led.js             LED text helper (ghost segments + lit digits)
 js/content.js         GENERATED from content.md (node tools/build-content.js). Never edit by hand.
 js/scene.js           renderer, camera rig, presets, lighting, hotspots, stop controller
 js/worlds/shared.js   helpers + materials used by every world (textures, instancing, sway shader)
@@ -34,8 +37,8 @@ reference/            original standalone scene files. Source to port from. Not 
 
 ## Look
 - 1957 Pittsburgh backyard. Wood #6B4F3A, whitewash #EDE6D6, brick red #9C3B2E, dusty sky #B8C4C9, ink #2B2520.
-- Scoreboards: green #1F3B2D, cream #F2E8D0.
-- Fonts (self-hosted in `fonts/`): Zilla Slab for headings, Source Serif 4 for body, Oswald for scoreboard tiles. Special Elite and Allerta Stencil are only for canvas textures inside the prison scene.
+- LED scoreboards (timeline + all scoreboards): board #0A0A09, lit amber #FFB000, unlit segments amber at 10%, white labels #F4F1E8.
+- Fonts (self-hosted in `fonts/`): Zilla Slab for headings, Source Serif 4 for body, Oswald for scoreboard labels, DSEG7 Classic (OFL) for LED digits. Special Elite and Allerta Stencil are only for canvas textures inside the prison scene.
 
 ## Layout
 - Left ~55%: 3D scene. Right ~45%: text panel styled like a clean cream page. Text column max 65ch, 19px, line-height 1.6.
@@ -75,7 +78,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 - No name tags on analysis cards. Names appear only in the Reflections scoreboard.
 
 ## Components
-**Timeline:** 6 circles styled as baseballs (red stitching), label + year under each. Active one glows; the line fills in as you move forward. Click = jump to that stop's first card.
+**Timeline:** an LED scoreboard along the bottom (black board, amber 7-segment digits, white block-letter labels). Header row: FARM, PRISON, ACT I, ACT II, CORY LEAVES, TROY'S DEATH. One row labeled TROY with each stop's year in 7-segment digits (1918, 1930s, 1957, 1957, 1958, 1965), faint unlit segments behind every digit. Active stop: full brightness + thin amber outline. Past: dimmer. Future: dimmest but readable. Right side, after a divider: CARD, OF, PART for the current card (dash when the card has no Part). Click/tap/Enter on a cell = jump to that stop's first card. The lowercase "s" is a smaller glyph so 1930s never reads as 19305. Code: `js/led.js` (LED text) + `.led-*` classes in `css/style.css`; build with `Led.render()`.
 
 **Text panel**
 - Quotes from the play (in “ ”) render as callouts: larger italic, brick-red left border. If the card has a `Scene link`, clicking the quote flies the camera to that hotspot and pulses it.
@@ -85,7 +88,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 
 **Fence toggle (card 4.2):** two buttons. "Rose's view" = camera inside the yard looking at the house, warm light. "Troy's view" = camera on the street outside the fence, cool light. Each view shows its quote on a small sign nailed to a fence board.
 
-**Scoreboards:** old hand-turned ballpark scoreboard. Dark green, cream block letters, tiles flip (CSS 3D rotateX) when opened.
+**Scoreboards:** same LED look as the timeline (reuse the `.led-*` classes and `Led.render()`). Cells light up (short power-on flicker) when opened; no flip tiles.
 1. FRQ (card 6.1): columns A–E. Click = tile flips, prompt shows in the text panel. C is lit as our choice and also opens our paragraph.
 2. Reflections (card 6.2): a line score. Rows = 3 members, columns = Q1 Q2 Q3. Click a cell = that answer in the text panel, with name + question on top. Click a name = all 3 of that person's answers.
 3. Contents (button): "out-of-town scores" style. Rows = Part 1–4, FRQ, Reflections, each showing its stop(s). Click = jump there.
@@ -103,7 +106,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 
 ## Build order (one step per session)
 1. Layout, text panel, cards from content.md, chunks, Next/Back. No 3D yet. **(done)**
-2. Timeline + switching stops. **(done)**
+2. Timeline + switching stops. **(done, restyled as an LED scoreboard)**
 3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets.
 4. All six stops + fence states.
 5. Hotspots + quote-to-camera links.

@@ -59,6 +59,14 @@ One shared `WebGLRenderer`. Three worlds, built lazily: `farm`, `house`, `prison
 
 Fence stages = how many boards are up. Posts and rails always stand; boards appear (instanced, animated) as a fraction of the total. The fraction is a per-stop setting in `scene.js`, not a model file.
 
+### Decisions
+- Prison scene: 1930s, day lighting only. Remove the bus, pickup and floodlight poles. Remove "1962" from the title card, HTML title and RNG seed. Keep the baseball game (Troy learns to play there).
+- Card 2.1 text is written by the group. Leave it `[NEEDS TEXT]`.
+- Stop 5: no Cory figure exists in the house world. Put a duffel bag with his things outside the shut gate. Card 5.1's visual-choice text points at it.
+- Stop 6: gate stays ajar.
+- Hotspots: during the presentation show only the pins linked to the current card. Hide the rest.
+- Loading: build the house world in the background while stop 1 is on screen. If still slow on a school laptop (tested after step 3), bake canvas textures to image files or generate them at half resolution.
+
 ## Navigation (the teacher drives it)
 - Big Next / Back buttons at the bottom of the text panel. Arrow keys and space also work.
 - Each card is split into labeled chunks (`####` in content.md, shown as small caps). Active chunk at full opacity, the rest ~55%. Next goes to the next chunk, then the next card, then the next stop. Clicking any chunk makes it active.
@@ -95,7 +103,7 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 
 ## Build order (one step per session)
 1. Layout, text panel, cards from content.md, chunks, Next/Back. No 3D yet. **(done)**
-2. Timeline + switching stops.
+2. Timeline + switching stops. **(done)**
 3. Port the worlds into `js/worlds/`, one shared renderer, camera presets, lighting presets.
 4. All six stops + fence states.
 5. Hotspots + quote-to-camera links.

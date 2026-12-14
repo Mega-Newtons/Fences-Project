@@ -1,6 +1,7 @@
 // Fences · main.js
 // Step 1: cards from content.js, chunk-by-chunk navigation, Next/Back.
-// Later steps add: timeline, scoreboards (here), scene hooks (scene.js).
+// Step 2: baseball timeline (one ball per stop).
+// Later steps add: scoreboards (here), scene hooks (scene.js).
 
 (function () {
   'use strict';
@@ -13,6 +14,24 @@
     stop.cards.forEach(function (card) {
       cards.push({ stop: stop, card: card });
     });
+  });
+
+  // ---------- Timeline data ----------
+  // One entry per stop, same order as content.md. Label + year show under each ball.
+  const TIMELINE = [
+    { label: "Where Troy's From", year: '1918' },
+    { label: 'Prison',            year: '1930s' },
+    { label: 'Act I',             year: '1957' },
+    { label: 'Act II',            year: '1957' },
+    { label: 'Cory Leaves',       year: '1958' },
+    { label: "Troy's Death",      year: '1965' }
+  ];
+
+  // Index in `cards` of the first card of each stop (for timeline clicks)
+  const firstCardOfStop = [];
+  cards.forEach(function (entry, i) {
+    const stopIndex = entry.stop.number - 1;
+    if (firstCardOfStop[stopIndex] === undefined) firstCardOfStop[stopIndex] = i;
   });
 
   // ---------- State ----------
@@ -28,6 +47,7 @@
     stageStop: document.getElementById('stageStop'),
     stageScene: document.getElementById('stageScene'),
     hint: document.getElementById('hint'),
+    timeline: document.getElementById('timeline'),
     back: document.getElementById('btnBack'),
     next: document.getElementById('btnNext')
   };
@@ -136,11 +156,75 @@
     const wanted = startChunk === 'last' ? lastChunk : (startChunk || 0);
     setActiveChunk(Math.min(wanted, lastChunk), wanted > 0);
 
+    updateTimeline(entry.stop.number - 1);
+
     // Header + stage placeholder
     els.stop.textContent = 'Stop ' + entry.stop.number + ' · ' + entry.stop.title;
     els.count.textContent = 'Card ' + (cardIndex + 1) + ' of ' + cards.length;
     els.stageStop.textContent = 'Stop ' + entry.stop.number + ' · ' + entry.stop.title;
     els.stageScene.textContent = '[3D scene: ' + entry.stop.scene + ']';
+  }
+
+
+  // ---------- Timeline ----------
+  // Baseball with red stitching, drawn as inline SVG (no image files).
+  const BALL_SVG =
+    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<circle cx="24" cy="24" r="22.5" fill="#F4EEDD" stroke="#B9AE96" stroke-width="1.5"/>' +
+    '<path d="M13 7 Q23 24 13 41" fill="none" stroke="#9C3B2E" stroke-width="1.4"/>' +
+    '<path d="M13 7 Q23 24 13 41" fill="none" stroke="#9C3B2E" stroke-width="6" stroke-dasharray="1.5 3.6"/>' +
+    '<path d="M35 7 Q25 24 35 41" fill="none" stroke="#9C3B2E" stroke-width="1.4"/>' +
+    '<path d="M35 7 Q25 24 35 41" fill="none" stroke="#9C3B2E" stroke-width="6" stroke-dasharray="1.5 3.6"/>' +
+    '</svg>';
+
+  let stopButtons = [];
+  let timelineFill = null;
+
+  function buildTimeline() {
+    const track = document.createElement('ol');
+    track.className = 'timeline-track';
+
+    const line = document.createElement('span');
+    line.className = 'timeline-line';
+    timelineFill = document.createElement('span');
+    timelineFill.className = 'timeline-fill';
+    track.appendChild(line);
+    track.appendChild(timelineFill);
+
+    TIMELINE.forEach(function (stop, i) {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'stop-btn';
+      button.setAttribute('aria-label', 'Stop ' + (i + 1) + ': ' + stop.label + ', ' + stop.year);
+      button.innerHTML =
+        '<span class="ball">' + BALL_SVG + '</span>' +
+        '<span class="stop-label">' + escapeHtml(stop.label) + '</span>' +
+        '<span class="stop-year">' + escapeHtml(stop.year) + '</span>';
+      button.addEventListener('click', function (event) {
+        hideHint();
+        goToCard(firstCardOfStop[i], 0);
+        // After a mouse click, drop focus so Space still means "Next"
+        if (event.detail > 0) button.blur();
+      });
+      item.appendChild(button);
+      track.appendChild(item);
+      stopButtons.push(button);
+    });
+
+    els.timeline.appendChild(track);
+  }
+
+  function updateTimeline(stopIndex) {
+    stopButtons.forEach(function (button, i) {
+      button.classList.toggle('is-active', i === stopIndex);
+      button.classList.toggle('is-past', i < stopIndex);
+      if (i === stopIndex) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    // Line fills from the first ball to the active ball
+    const share = stopIndex / (TIMELINE.length - 1);
+    timelineFill.style.width = 'calc((100% - 100% / 6) * ' + share + ')';
   }
 
   // ---------- Next / Back ----------
@@ -189,5 +273,6 @@
   });
 
   // ---------- Start ----------
+  buildTimeline();
   goToCard(0, 0);
 })();

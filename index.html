@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fences · Childhood and the Cycle of Generational Behavior</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Left: 3D scene (step 3). Placeholder for now. -->
+    <section class="stage" id="stage" aria-label="Scene">
+      <div class="stage-placeholder">
+        <p class="stage-stop" id="stageStop"></p>
+        <p class="stage-scene" id="stageScene"></p>
+      </div>
+    </section>
+
+    <!-- Right: text panel -->
+    <main class="panel" id="panel">
+      <header class="panel-head">
+        <span class="panel-stop" id="panelStop"></span>
+        <span class="panel-count" id="panelCount"></span>
+      </header>
+
+      <div class="panel-scroll" id="panelScroll">
+        <article class="card" id="card"></article>
+      </div>
+
+      <p class="hint" id="hint">Click Next or the timeline to move through Troy's life.</p>
+
+      <footer class="panel-nav">
+        <button type="button" class="nav-btn nav-back" id="btnBack">&larr; Back</button>
+        <button type="button" class="nav-btn nav-next" id="btnNext">Next &rarr;</button>
+      </footer>
+    </main>
+
+    <!-- Bottom: timeline (step 2). Space reserved. -->
+    <nav class="timeline" id="timeline" aria-label="Timeline"></nav>
+  </div>
+
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

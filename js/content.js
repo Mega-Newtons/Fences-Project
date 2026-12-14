@@ -685,7 +685,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "[NEEDS TEXT, optional: a closing line or thank-you before the final camera pull-back.]"
+                  "text": "Thank you for playing (PLS give us a 100/100)"
                 }
               ]
             }

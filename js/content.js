@@ -362,7 +362,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "[NEEDS TEXT: 1–2 sentences explaining why the fence is shown from inside the yard for Rose and from the street for Troy.]"
+                  "text": "Rose beleives fences are to keep family in but Troy's materialism makes him unable to recognize the value of emotion"
                 }
               ]
             }

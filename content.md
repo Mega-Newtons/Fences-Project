@@ -139,7 +139,7 @@ Troy: “What the hell is she keeping out with it? She ain’t got nothing nobod
 Bono: “Some people build fences to keep people out…and other people build fences to keep people in. Rose wants to hold on to you all. She loves you.”
 
 #### Our Visual Choice
-[NEEDS TEXT: 1–2 sentences explaining why the fence is shown from inside the yard for Rose and from the street for Troy.]
+Rose beleives fences are to keep family in but Troy's materialism makes him unable to recognize the value of emotion
 
 ### 4.3 · Evidence #3
 Tag: Part 1 · Evidence

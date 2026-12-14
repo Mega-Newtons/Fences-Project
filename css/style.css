@@ -65,17 +65,6 @@ html, body {
 }
 .stage-fade.is-on { opacity: 1; }
 
-.stage-status {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  color: var(--whitewash);
-  font-style: italic;
-  pointer-events: none;
-}
-
 .stage-debug {
   position: absolute;
   left: 8px;
@@ -210,6 +199,89 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .pin-dot::after, .pin.is-burst .pin-dot::after { animation: none; opacity: 0.6; transform: scale(1.5); }
   .stage-wide { transition: none; }
+}
+
+/* ---------- Loading bar: fence boards that rise as the scene builds ---------- */
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;                      /* above the scene and its fade, below the Contents / Skip buttons */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  background: #1b1713;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+.loader.is-on { opacity: 1; visibility: visible; }
+.loader-yard { position: relative; width: min(440px, 80%); height: 96px; }
+.loader-boards { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 4px; }
+.loader-board {
+  flex: 1;
+  height: 100%;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.25s ease-out;
+  background: linear-gradient(90deg, #8a6a4c, #b89a74 45%, #8a6a4c);
+  clip-path: polygon(0 12%, 50% 0, 100% 12%, 100% 100%, 0 100%);   /* pointed picket top */
+}
+.loader-rail { position: absolute; left: -3%; right: -3%; height: 7px; background: #4f3b2b; z-index: 1; border-radius: 1px; }
+.loader-rail.is-top { top: 34%; }
+.loader-rail.is-bottom { bottom: 16%; }
+.loader-text { margin: 0; color: var(--whitewash); font-style: italic; opacity: 0.85; }
+
+/* Pictures instead of 3D */
+.stage-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage-still[hidden] { display: none; }
+.stage.no-3d .stage-placeholder { display: flex; }                  /* shows if a picture is missing */
+.stage.no-3d .stage-canvas { visibility: hidden; }
+.stage.no-3d .pin-layer, .stage.no-3d .stage-wide, .stage.no-3d .fence-toggle { display: none !important; }
+body.no-3d .quote-link { display: none; }                            /* nothing to show in the scene */
+body.no-3d .quote-inline { border-bottom: 0; cursor: inherit; }
+body.no-3d .quote[data-scene], body.no-3d .quote[data-view] { cursor: inherit; }
+
+.skip3d {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--led-line);
+  border-radius: 4px;
+  background: rgba(10, 10, 9, 0.9);
+  color: var(--led-white);
+  font-family: var(--font-board);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 5;
+  touch-action: manipulation;
+}
+.skip3d:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; }
+@media (hover: hover) { .skip3d:hover { border-color: var(--led-amber); } }
+
+.stage-notice {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 4px;
+  background: rgba(10, 10, 9, 0.88);
+  color: var(--led-white);
+  font-size: 0.95rem;
+  z-index: 4;
+}
+.stage-notice[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader, .loader-board { transition: none; }
 }
 
 /* With 3D running, the 2D placeholder only shows for stops that have no 3D yet */

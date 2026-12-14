@@ -9,7 +9,7 @@ You help me code it. All text lives in `content.md`. Use it word for word. Never
 - three.js r170 for 3D, GSAP for camera moves and transitions.
 - **All 3D geometry is built in code** (procedural meshes + canvas-drawn textures). There are no `.glb` files, no GLTFLoader, no Draco/meshopt, no texture files.
 - Teacher's device: Surface laptop, touchscreen, high-DPI, probably Edge. Taps must work everywhere, nothing may depend on hover (hover styles only inside `@media (hover: hover)`), 3D pixel ratio capped at 1.5, test in Edge (Chromium).
-- Hosting: GitHub Pages (later). Use relative paths only, and match file-name case exactly (Pages is case-sensitive, Windows is not).
+- Hosting: GitHub Pages from the default branch, root folder (see Hosting). Use relative paths only, and match file-name case exactly (Pages is case-sensitive, Windows is not).
 - Windows: `.gitattributes` keeps LF endings; `tools/build-content.js` accepts CRLF `content.md`. Run locally with VS Code Live Server (no Python/Node needed).
 - Everything is self-hosted. No CDN links anywhere: `vendor/` (three, GSAP) and `fonts/` (woff2). School networks may block CDNs.
 - Must run smoothly on a school laptop + projector (and a Chromebook).
@@ -22,7 +22,10 @@ css/style.css
 js/main.js            navigation, cards, timeline, scoreboards
 js/led.js             LED text helper (ghost segments + lit digits)
 js/content.js         GENERATED from content.md (node tools/build-content.js). Never edit by hand.
-js/scene.js           renderer, camera rig + presets, stop table, world switching, build timing (?debug)
+js/scene.js           SHELL, loads first and is small: loading bar (fence boards), Skip 3D / Show 3D button,
+                      still pictures, automatic fallback. Imports scene3d.js only when 3D is on.
+js/scene3d.js         the 3D: renderer, camera rig + presets, stop table, world switching, hotspots,
+                      fence toggle, build timing (?debug). Exports setActive(on).
 js/worlds/two-yards.js farm (1918) + Maxson house/yard, ported from reference/fences-two-yards.html.
                       Top: original modelling code, kept as written. Bottom: readable site code
                       (LOOKS lighting presets, setHouseState: fence fraction/gate/bag/weathering, update).
@@ -33,7 +36,7 @@ tools/build-content.js
 vendor/three/         three.module.min.js + addons/controls/OrbitControls.js + addons/utils/BufferGeometryUtils.js
 vendor/gsap/          gsap.min.js, ScrollTrigger.min.js
 fonts/                woff2 + fonts.css
-images/               one still image per stop (fallback)
+images/               stop-1.jpg … stop-6.jpg: one still per stop, rendered from the 3D scene (stage size 1100x904)
 reference/            original standalone scene files. Source to port from. Not loaded by the site.
 ```
 
@@ -73,6 +76,12 @@ Fence stages = how many boards are up. Posts and rails always stand; boards appe
 - Hotspots: during the presentation show only the pins linked to the current card. Hide the rest.
 - Loading: build the house world in the background while stop 1 is on screen. If still slow on a school laptop (tested after step 3), bake canvas textures to image files or generate them at half resolution.
 
+## Hosting (GitHub Pages)
+- Site URL once enabled: `https://mega-newtons.github.io/Fences-Project-Kaustubh-Gauri-Neel-/`. Deploys straight from the repo files (no build): `.nojekyll` is in the root so Pages serves everything as-is.
+- Setup is a repo-settings change the session cannot make (the API is blocked here): Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: the default branch (`claude/sleepy-goldberg-wm7wrq` at the time of writing), folder `/ (root)` → Save.
+- GitHub Pages needs a public repo on a free account (private repos need a paid plan). The repo is currently private.
+- Pages serves what is pushed to that branch, so every push to it goes live. `reference/` (the original scene files) is served too, harmless.
+
 ## Navigation (the teacher drives it)
 - Big Next / Back buttons at the bottom of the text panel. Arrow keys and space also work.
 - Each card is split into labeled chunks (`####` in content.md, shown as small caps). Active chunk at full opacity, the rest ~55%. Next goes to the next chunk, then the next card, then the next stop. Clicking any chunk makes it active.
@@ -108,7 +117,10 @@ Inline quotes: in a card with a Scene link, a full-line quote (5+ words) inside 
 - Texture generation is the expensive part (canvas drawing + normal maps, several seconds on a slow CPU). Build in chunks across frames so the page never freezes, and show progress.
 - Cap pixel ratio at 1.5 (1.25 on Chromebook-class), shadow map 2048 max (1024 on low tier), no per-frame allocations, pause the render loop when the tab is hidden or 3D is skipped.
 - Tier detection at startup: weak GPU, WebGL failure, or `prefers-reduced-motion` → lower settings or still images.
-- "Skip 3D" toggle shows a still image per stop from `images/`. Fall back to that automatically if WebGL fails.
+- Loading bar: a row of fence boards that rise as the scene builds (`loader` in scene.js; progress from the builders' `await step()` counts, `STEP_COUNTS` in scene3d.js — approximate, update if a builder changes a lot). Shown over the scene only; the text panel stays readable.
+- "Skip 3D" / "Show 3D" button (top-right of the scene): pictures from `images/stop-N.jpg`, one per stop. The user's choice is remembered (localStorage `fences-3d`). In pictures mode scene3d.js is never downloaded or built.
+- Automatic pictures: no WebGL; software rendering (`failIfMajorPerformanceCaveat`); GPU context lost; or under ~8 fps for 5 s once everything is built (remembered for the tab only, sessionStorage `fences-3d-auto`). A notice explains why and "Show 3D" tries again. `?3d` forces 3D and turns the slow-device checks off (use it for testing on software GL); `?skip3d` starts with pictures.
+- Regenerate the pictures after changing a stop's look or camera: load `?3d` at 2000x1000, hide everything but the canvas, screenshot `#stage` at each stop (JPEG q80).
 - All analysis text must stay readable and complete without the 3D.
 
 ## Build order (one step per session)
@@ -119,7 +131,7 @@ Inline quotes: in a card with a Scene link, a full-line quote (5+ words) inside 
 5. Hotspots + quote-to-camera links. **(done)**
 6. Scoreboards. **(done)**
 7. Fence toggle. **(done)**
-8. Loading screen, fallback, polish.
+8. Loading screen, fallback, polish. **(loading screen + fallback done; Surface tuning notes + polish remain)**
 
 ## How we work
 - One step at a time.

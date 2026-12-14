@@ -362,7 +362,7 @@ window.FENCES_CONTENT = {
               "blocks": [
                 {
                   "type": "p",
-                  "text": "Rose beleives fences are to keep family in but Troy's materialism makes him unable to recognize the value of emotion"
+                  "text": "Rose believes fences are to keep family in but Troy's materialism makes him unable to recognize the value of emotion"
                 }
               ]
             }

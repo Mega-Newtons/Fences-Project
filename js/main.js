@@ -123,6 +123,8 @@
     let html = '';
 
     if (card.tag) html += '<p class="card-tag">' + formatText(card.tag) + '</p>';
+    // The card's own name from content.md ("Dramatic Choice #2: Parallelism"); the title card has none
+    if (card.title && card.id !== '1.1') html += '<h2 class="card-title">' + formatText(card.title) + '</h2>';
 
     // Cards 6.1 and 6.2 have a scoreboard above their text (js/boards.js)
     board = window.Boards.forCard(card);
